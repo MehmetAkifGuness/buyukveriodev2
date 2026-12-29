@@ -1,136 +1,232 @@
-# Kripto 1m Mum (OHLCV) Büyük Veri Hattı
+# Kafe Kasa ve Ödeme Analizi
 
-Bu proje, Büyük Veri final ödevi kapsamında geliştirilen uçtan uca gerçek zamanlı bir kripto 1 dakikalık mum (`OHLCV`) veri hattıdır: **Kafka (KRaft) → Elasticsearch → Kibana**.
+Büyük Veri dersi final ödevi için sürekli kafe ödeme verilerini işleyen uygulama.
 
-Depo: `https://github.com/MehmetAkifGuness/buyukveriodev2.git`
+Veri akışı: Python Producer → Kafka → Python Consumer → Elasticsearch → Kibana.
 
-## 1. Mimari Özeti
+## 1. adım: Altyapı
 
-```mermaid
-flowchart LR
-    P["Producer (Binance WS / --mock + Fault Injection)"] -->|"key=symbol, acks=all, idempotent"| K["Kafka 3.8.0 (KRaft, crypto.candles.1m, 3 partition)"]
-    K -->|"auto_offset_reset=earliest, manual commit"| C["Consumer (Validation + Repair + Bulk Upsert)"]
-    C -->|"_id=doc_id, dynamic: strict"| E["Elasticsearch 8.15.2 (crypto-candles-1m)"]
-    E -->|"Data View: open_time"| B["Kibana 8.15.2 (Discover & Live Dashboard)"]
-```
+Bu adım Kafka, Elasticsearch ve Kibana servislerini hazırlar. Devamında producer,
+consumer, hata düzeltme, 12 Query DSL sorgusu ve canlı dashboard kurulur.
 
-| Servis | Container | İmaj | Port | Rol |
-|---|---|---|---|---|
-| **Kafka (KRaft)** | `kafka-broker` | `apache/kafka:3.8.0` | `9092` | Zookeeper'sız mesaj kuyruğu (`crypto.candles.1m`, 3 partition, RF=1) |
-| **Elasticsearch** | `es-node` | `docker.elastic.co/elasticsearch/elasticsearch:8.15.2` | `9200` | `dynamic: "strict"` şemalı 1m mum deposu (`es_data` kalıcı volume) |
-| **Kibana** | `kibana-ui` | `docker.elastic.co/kibana/kibana:8.15.2` | `5601` | Discover, Data View ve 10 sn yenilemeli canlı Dashboard |
+### Gereksinim
 
-## 2. Klasör Yapısı
+Docker Desktop açık ve Linux containers modunda olmalıdır. Docker için en az
+4 GB bellek ayırın. İlk çalıştırmada imajların indirilmesi zaman alabilir.
 
-```text
-buyukveri/
-├── docker-compose.yml            # Kafka (KRaft), Elasticsearch, Kibana altyapısı
-├── .gitignore                    # .venv, __pycache__, *.pyc, .env, es_data vb.
-├── README.md                     # Bu doküman
-├── es/
-│   ├── mapping.json              # crypto-candles-1m indeksi için 17 alanlı strict mapping
-│   └── queries.ndjson            # Ödev kapsamındaki 10 Query DSL sorgusu
-├── producer/
-│   ├── requirements.txt          # kafka-python==3.0.13, websockets==13.1
-│   └── candle_producer.py        # Binance WS / --mock + hata enjeksiyonlu Kafka producer
-├── consumer/
-│   ├── requirements.txt          # kafka-python==3.0.13, elasticsearch==8.15.1
-│   └── candle_consumer.py        # Doğrulama, onarım ve idempotent ES bulk indexer
-├── kibana/
-│   └── README.md                 # Data View, Discover ve Live Dashboard kurulum rehberi
-└── docs/
-    └── final-report-draft.md     # Final ödev raporu taslağı ve teslim kontrol listesi
-```
+### Başlatma
 
-## 3. Sıfırdan Çalıştırma Adımları (Windows PowerShell)
-
-### 3.1. Altyapıyı Başlatma
+Proje dizininde PowerShell ile:
 
 ```powershell
-docker compose config -q
-docker compose up -d
-docker compose ps
-curl.exe -s http://localhost:9200
+docker compose config --quiet
+docker compose up -d --wait --wait-timeout 300
+docker compose ps -a
 ```
 
-> **Not:** Windows PowerShell 5.1'de `curl`, `Invoke-WebRequest` alias'ıdır; doğrudan HTTP testi için `curl.exe` kullanın.
-
-### 3.2. Kafka Topic Oluşturma ve Kontrol
+`docker` komutu bulunamazsa Docker Desktop kurulumundan sonra terminali yeniden
+açın. Alternatif olarak komutların başında `docker` yerine aşağıdaki ifadeyi kullanın:
 
 ```powershell
-docker exec kafka-broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic crypto.candles.1m --partitions 3 --replication-factor 1
-docker exec kafka-broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list
-docker exec kafka-broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic crypto.candles.1m
+& 'C:\Program Files\Docker\Docker\resources\bin\docker.exe' compose version
 ```
 
-### 3.3. Elasticsearch Mapping Yükleme
+`kafka-init`, Kafka hazır olunca `cafe.payments` topic'ini 3 partition ile oluşturur.
+İşini bitirdiğinde `Exited (0)` görünmesi normaldir; diğer üç servis `healthy`
+olmalıdır. Aynı başlatma komutunu tekrar çalıştırmak topic'i silmez.
+
+### Kontrol
 
 ```powershell
-curl.exe -s -X PUT "http://localhost:9200/crypto-candles-1m" -H "Content-Type: application/json" --data-binary "@es/mapping.json"
-curl.exe -s "http://localhost:9200/crypto-candles-1m/_mapping"
-curl.exe -s "http://localhost:9200/_cat/indices/crypto-candles-1m?v"
+docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --describe --topic cafe.payments
+Invoke-RestMethod http://localhost:9200
 ```
 
-> **Not:** PowerShell 5.1'de `@` karakterinin splatting olarak yorumlanmaması için `"@es/mapping.json"` ifadesini çift tırnak içinde kullanın.
+Kibana: <http://localhost:5601>
 
-### 3.4. Python Sanal Ortam (`.venv`) Kurulumu
+| Servis | Yerel adres |
+| --- | --- |
+| Kafka | `127.0.0.1:9092` |
+| Elasticsearch | `http://localhost:9200` |
+| Kibana | `http://localhost:5601` |
+
+Bu yerel ödev ortamında kimlik doğrulama kapalıdır; servis portları yalnızca
+`127.0.0.1` üzerinden erişime açılır. Veriler Docker volume'larında tutulur.
+
+### Durdurma ve sorun inceleme
+
+```powershell
+docker compose stop
+docker compose logs --tail 50 kafka elasticsearch kibana
+```
+
+## 2. adım: Ödeme üretimi ve Kafka Producer
+
+Python 3.11 veya üzeri gerekir. Proje dizininde:
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r producer/requirements.txt -r consumer/requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r producer/requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r consumer/requirements.txt
+.\.venv\Scripts\python.exe producer/payment_producer.py
 ```
 
-### 3.5. Producer Çalıştırma
+Producer varsayılan olarak saniyede bir ödeme gönderir; `Ctrl+C` ile durdurulur.
+Ekrana yazılan her JSON kaydı için Kafka'dan gönderim onayı alınmıştır.
 
-Simüle 1m mum + kontrollü hata enjeksiyonu (`--mock`):
+Kısa deneme için 10 kayıt gönderip çıkın:
 
 ```powershell
-.\.venv\Scripts\python.exe producer/candle_producer.py --symbols BTCUSDT ETHUSDT SOLUSDT --mock --inject-faults 0.2
+.\.venv\Scripts\python.exe producer/payment_producer.py --count 10 --interval 0.5
 ```
 
-Canlı Binance WebSocket modu (`wss://stream.binance.com:9443/stream?streams=...`):
+`--bootstrap-servers` ve `--topic` seçenekleriyle hedef değiştirilebilir.
+Kafka bağlantısı veya gönderimi başarısız olursa program hata mesajıyla çıkar.
+
+### Ödeme verisi
+
+`producer/payment_generator.py` içindeki `generate_payment()` fonksiyonu her
+çağrıldığında yeni bir işlem üretir. Her işlem tek ürün çeşidi ve 1–4 adet içerir;
+çok ürünlü sepet bu aşamanın kapsamında değildir.
+
+| Alan | Açıklama |
+| --- | --- |
+| `payment_id` | Benzersiz işlem kimliği; Kafka mesaj anahtarı |
+| `timestamp` | İşlem zamanı, UTC |
+| `register_id` | Üç örnek kasadan biri |
+| `product_name`, `category` | Örnek menüden ürün ve kategorisi |
+| `quantity`, `unit_price` | Adet ve TL cinsinden birim fiyat |
+| `discount_amount`, `total_amount` | TL cinsinden indirim ve indirim sonrası tutar |
+| `currency` | `TRY` |
+| `payment_method` | `cash` veya `card` |
+| `status` | `successful`, `failed` veya `cancelled` |
+
+Para hesapları kuruş üzerinden yapılır; JSON'a TL olarak yazılır.
+Başarısız ve iptal işlemlerinin tutarı işlem değeridir; ciro hesaplarında yalnızca
+`successful` kayıtlar kullanılmalıdır. Producer varsayılan olarak geçerli kayıt
+üretir; `--fault-rate 0.25` ile kayıtların yaklaşık %25'ine bir hata eklenir.
+
+Kafka'daki kayıtları görmek için ayrı bir terminalde:
 
 ```powershell
-.\.venv\Scripts\python.exe producer/candle_producer.py --symbols BTCUSDT ETHUSDT SOLUSDT --inject-faults 0.15
+docker compose exec kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server kafka:29092 --topic cafe.payments --from-beginning --max-messages 10
 ```
 
-Ortam değişkenleri: `KAFKA_BOOTSTRAP` (varsayılan `localhost:9092`), `KAFKA_TOPIC` (varsayılan `crypto.candles.1m`). Kısa test için opsiyonel `--duration <saniye>` ve `--mock-interval <saniye>` kullanılabilir.
-
-### 3.6. Consumer Çalıştırma
-
-Ayrı bir terminalde:
+Üretici ve consumer birim testleri:
 
 ```powershell
-.\.venv\Scripts\python.exe consumer/candle_consumer.py --batch-size 25
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Test amaçlı sınırlı çalıştırma için `--max-batches 1` ve demo görünürlüğünü kapatmak için `--no-refresh` kullanılabilir.
-Ortam değişkenleri: `KAFKA_BOOTSTRAP`, `KAFKA_TOPIC`, `KAFKA_GROUP_ID` (`es-candle-indexer-v1`), `ES_URL` (`http://localhost:9200`), `ES_INDEX` (`crypto-candles-1m`).
+## 3. adım: Consumer ve uçtan uca kontrol
 
-### 3.7. 10 Query DSL Sorgusunu Doğrulama
+İlk kurulumda aşağıdaki komut 9 kontrollü senaryo gönderir, ayrı bir consumer
+grubuyla işler, Elasticsearch sonuçlarını doğrular ve süreçten çıkar:
 
 ```powershell
-.\.venv\Scripts\python.exe -c "import json, urllib.request; lines=[l.strip() for l in open('es/queries.ndjson', encoding='utf-8') if l.strip() and not l.strip().startswith('#')]; [print(f'Q{i}: HTTP', urllib.request.urlopen(urllib.request.Request('http://localhost:9200/crypto-candles-1m/_search', data=l.encode('utf-8'), headers={'Content-Type':'application/json'}, method='POST')).status) for i, l in enumerate(lines, 1)]"
+.\.venv\Scripts\python.exe -m scripts.verify_pipeline
 ```
 
-### 3.8. Kibana Erişim URL'leri
+Bu adım `cafe-payments` ve `cafe-payments-rejected` indekslerini mapping'leriyle
+oluşturur. Sonuç ve ham/düzeltilmiş örnekler `docs/validation-examples.json`
+dosyasına yazılır. Doğrulama verileri inceleme için indekslerde bırakılır.
 
-- **Kibana Ana Sayfa:** `http://localhost:5601`
-- **Discover:** `http://localhost:5601/app/discover` (Data View: `Crypto 1m Candles`, zaman alanı: `open_time`, yenileme: `5s` / `10s`)
-- **Live Dashboard:** `http://localhost:5601/app/dashboards#/view/crypto-candles-1m-dashboard`
+Consumer'ı ayrı bir terminalde sürekli çalıştırmak için:
 
-Detaylı Data View API/UI kurulumu, KQL filtreleri, panel açıklamaları ve Saved Objects export notu için [kibana/README.md](kibana/README.md) dosyasına bakın.
+```powershell
+.\.venv\Scripts\python.exe -m consumer.payment_consumer
+```
 
-## 4. Sürüm ve Uyumluluk Notları
+Consumer eksik/yanlış toplamı hesaplar, sayı biçimlerini ve ödeme yöntemi adlarını
+düzeltir. Sonuçlara `quality_status` (`CLEAN` / `REPAIRED`) ve `repairs` ekler.
+Negatif adet, geçersiz fiyat veya eksik işlem zamanı gibi güvenle düzeltilemeyen
+kayıtlar ham içerik ve hata nedeni ile `cafe-payments-rejected` indeksine alınır.
+Eksik ödeme yöntemi, fiyat, indirim veya işlem zamanı tahmin edilmez.
 
-- **`kafka-python==3.0.13`:** Ortamdaki Python `3.13.15` ile `kafka-python==2.0.2` uyumsuzdur (`ModuleNotFoundError: No module named 'kafka.vendor.six.moves'`) ve `enable_idempotence=True` parametresini desteklemez. Bu nedenle hem `producer/requirements.txt` hem `consumer/requirements.txt` içinde Python 3.13 + idempotence destekleyen **`kafka-python==3.0.13`** sürümüne sabitlenmiştir.
-- **`elasticsearch==8.15.1` (istemci) vs Elasticsearch `8.15.2` (sunucu):** PyPI'da `elasticsearch==8.15.2` sürümü bulunmamaktadır (`8.15.x` serisi `8.15.1`'de bitip `8.16.0`'a geçer). `8.15.1` istemcisi `8.15.2` sunucu API'siyle tam uyumlu şekilde doğrulanmıştır.
-- **`match` sorgusu ve `keyword` alan davranışı:** `es/mapping.json` içinde `text` tipinde alan bulunmadığından `es/queries.ndjson` dosyasındaki 2. (`match`) sorgusu `keyword` tipindeki `exchange` alanı üzerinde çalışır; `keyword` analyzer nedeniyle tam metin tokenizasyonu yerine tam eşleşme gibi davranır.
-- **`DeprecationWarning`:** `kafka-python==3.0.13`, lambda/callable serializer kullanıldığında `kafka.serializer.Serializer` alt sınıfı öneren zararsız bir uyarı verir; veri akışını etkilemez.
+Elasticsearch yazımı başarılı olmadan Kafka offset'i ilerletilmez. Yazım hatası
+programı durdurur; aynı komutla yeniden başlatıldığında son commit'ten devam eder.
+Geçerli kaydın belge kimliği `payment_id`, reddedilen kaydınki topic/partition/offset
+olduğu için yeniden işleme mükerrer belge üretmez. Bu, Kafka ile Elasticsearch
+arasında atomik işlem değil, en az bir kez işleme ve idempotent yazımdır.
 
-## 5. Bilinen Sınırlamalar ve Güvenlik Notu
+## 4. adım: 12 Elasticsearch Query DSL sorgusu
 
-- **Yerel demo yapılandırması:** `docker-compose.yml` içinde Elasticsearch `xpack.security.enabled=false` ve tek düğümlü (`discovery.type=single-node`, `number_of_replicas: 0`), Kafka ise `PLAINTEXT` olarak yapılandırılmıştır. Üretim ortamında TLS, SASL/ACL ve Elasticsearch kimlik doğrulama/yetkilendirme katmanları aktif edilmelidir.
-- **Idempotent upsert ve `REPAIRED` görünürlüğü:** Consumer `_id = doc_id` (`{symbol}_{interval}_{open_time_ms}`) üzerinden upsert yaptığı için aynı 1 dakikalık mumda hatalı bir tick'in ardından temiz bir güncelleme gelirse ES'deki nihai doküman `CLEAN` olarak üzerine yazılır.
-- **Canlı WebSocket erişimi:** Binance `wss://stream.binance.com:9443` bağlantısı internet/bölge erişimine bağlıdır; çevrimdışı test ve sunum demoları için `--mock` modu tercih edilebilir.
-- **Saved Objects Export:** Ortamlar arası ID çakışması yaratmamak için Kibana export `.ndjson` dosyası repoya eklenmemiştir (`kibana/README.md` içinde export komutu verilmiştir).
+```powershell
+.\.venv\Scripts\python.exe -m scripts.run_queries
+```
+
+- Kaynak sorgular: `es/queries.json`.
+- Çalıştırılmış yanıtlar: `docs/query-results.json`.
+- Kibana Dev Tools Console'a yapıştırılabilir sürüm: `es/queries.http`.
+
+Sorgular `term`, `range`, Türkçe analizörlü `match`, `bool`, `avg`, `sum`,
+`terms`, alt aggregation, `date_histogram`, `stats` ve sıralama örneklerini kapsar.
+Ciro, satış adedi ve ortalama ödeme sorguları yalnızca başarılı ödemeleri kullanır.
+
+## 5. adım: Kibana ve canlı demo
+
+İndeksler oluştuktan sonra:
+
+```powershell
+.\.venv\Scripts\python.exe -m kibana.setup_kibana
+.\.venv\Scripts\python.exe -m scripts.run_demo
+```
+
+İlk komut iki Data View, kayıtlı Discover görünümü ve 8 panelli dashboard kurar.
+Kurulum tekrar çalıştırıldığında bu projeye ait aynı kimlikli Kibana nesnelerini
+günceller. Kibana üzerinden üretilen dışa aktarım `kibana/saved-objects.ndjson`
+dosyasında tutulur.
+
+İkinci komut producer ile consumer'ı birlikte başlatır; yaklaşık %25 hatalı veri
+üretir. `Ctrl+C` her iki süreci durdurur. Ayrı terminallerde producer/consumer
+zaten çalışıyorsa eşzamanlı ikinci bir demo başlatmayın.
+
+- [Canlı dashboard](http://localhost:5601/app/dashboards#/view/cafe-live-dashboard)
+- [Kayıtlı Discover görünümü](http://localhost:5601/app/discover#/view/cafe-payments-discover)
+- Data View: `Kafe Ödemeleri`, indeks: `cafe-payments`, zaman alanı: `timestamp`.
+- Reddedilenler için Data View: `Kafe Reddedilen Kayıtlar`.
+
+Dashboard son 15 dakikayı gösterir ve 5 saniyede bir yenilenir. Akış uzun süre
+kapalı kaldıysa zaman aralığını genişletin veya demoyu başlatın.
+Discover'da da zaman seçicisinden 5 saniyelik otomatik yenilemeyi açabilirsiniz.
+Kullanım ve KQL örnekleri: [kibana/README.md](kibana/README.md).
+
+Sınırlı süreli demo:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.run_demo --duration 60 --interval 0.5 --fault-rate 0.3
+Get-Content logs/consumer.jsonl -Tail 10
+```
+
+Süreç çıktıları `logs/producer.jsonl`, `logs/consumer.jsonl`; hatalar
+`logs/producer-errors.log`, `logs/consumer-errors.log` dosyalarına yazılır.
+Demo yeniden başladığında bu günlükler yenilenir; Kafka/Elasticsearch verileri kalır.
+
+## Teslim belgeleri
+
+- [Final raporu](docs/final-report.md)
+- [Uçtan uca doğrulama örnekleri](docs/validation-examples.json)
+- [12 sorgunun sonuçları](docs/query-results.json)
+- [Dashboard ekran görüntüsü](docs/screenshots/dashboard.png)
+- [Canlı yenileme sonrası görüntü](docs/screenshots/dashboard-live.png)
+- [Discover ekran görüntüsü](docs/screenshots/discover.png)
+- [Tarayıcı ve canlı yenileme kontrolü](docs/browser-verification.json)
+
+Bu uygulama yerel ders demosudur. Bir ödeme servisine bağlanmaz ve gerçek kart
+bilgisi içermez. Her olay tek ürün çeşidi içeren bir ödeme girişimidir.
+
+## Klasörler
+
+- `producer/`: Ödeme üreten fonksiyon ve Kafka producer.
+- `consumer/`: Veriyi kontrol etme, düzeltme, reddetme ve indeksleme.
+- `es/`: İndeks mapping'leri ve 12 Query DSL sorgusu.
+- `kibana/`: Data View ve dashboard kurulum kodu ve dışa aktarım.
+- `scripts/`: Sorgu çalıştırma, uçtan uca doğrulama ve demo.
+- `tests/`: Veri üretimi, doğrulama ve offset güvenliği testleri.
+- `docs/`: Rapor, sonuçlar ve ekran görüntüleri.
+
+## Kurulum kaynakları
+
+- [Apache Kafka Docker örneği](https://github.com/apache/kafka/tree/3.9.2/docker/examples)
+- [Elasticsearch Docker kurulumu](https://www.elastic.co/guide/en/elasticsearch/reference/8.19/docker.html)
+- [Kibana Docker kurulumu](https://www.elastic.co/guide/en/kibana/8.19/docker.html)

@@ -1,0 +1,235 @@
+# Q01: Nakit ödemeler — term
+GET cafe-payments/_search
+{
+  "size": 5,
+  "query": {
+    "term": {
+      "payment_method": "cash"
+    }
+  }
+}
+
+# Q02: 200–500 TL arası işlemler — range
+GET cafe-payments/_search
+{
+  "size": 5,
+  "query": {
+    "range": {
+      "total_amount": {
+        "gte": 200,
+        "lte": 500
+      }
+    }
+  }
+}
+
+# Q03: Ürün adında Türk Kahvesi — match
+GET cafe-payments/_search
+{
+  "size": 5,
+  "query": {
+    "match": {
+      "product_name": {
+        "query": "Türk Kahvesi",
+        "operator": "and"
+      }
+    }
+  }
+}
+
+# Q04: Başarılı, kartlı, en az 150 TL, tatlı dışı — bool
+GET cafe-payments/_search
+{
+  "size": 5,
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "term": {
+            "status": "successful"
+          }
+        },
+        {
+          "term": {
+            "payment_method": "card"
+          }
+        },
+        {
+          "range": {
+            "total_amount": {
+              "gte": 150
+            }
+          }
+        }
+      ],
+      "must_not": [
+        {
+          "term": {
+            "category": "Tatlı"
+          }
+        }
+      ]
+    }
+  }
+}
+
+# Q05: Başarılı ödemelerde ortalama tutar — avg
+GET cafe-payments/_search
+{
+  "size": 0,
+  "query": {
+    "term": {
+      "status": "successful"
+    }
+  },
+  "aggs": {
+    "average_payment": {
+      "avg": {
+        "field": "total_amount"
+      }
+    }
+  }
+}
+
+# Q06: Başarılı ödemelerden toplam ciro — sum
+GET cafe-payments/_search
+{
+  "size": 0,
+  "query": {
+    "term": {
+      "status": "successful"
+    }
+  },
+  "aggs": {
+    "revenue": {
+      "sum": {
+        "field": "total_amount"
+      }
+    }
+  }
+}
+
+# Q07: Kategoriye göre satılan adet ve ciro — terms ve alt aggregation
+GET cafe-payments/_search
+{
+  "size": 0,
+  "query": {
+    "term": {
+      "status": "successful"
+    }
+  },
+  "aggs": {
+    "categories": {
+      "terms": {
+        "field": "category",
+        "size": 10
+      },
+      "aggs": {
+        "units": {
+          "sum": {
+            "field": "quantity"
+          }
+        },
+        "revenue": {
+          "sum": {
+            "field": "total_amount"
+          }
+        }
+      }
+    }
+  }
+}
+
+# Q08: Ödeme yöntemine göre başarılı ödeme sayısı — terms
+GET cafe-payments/_search
+{
+  "size": 0,
+  "query": {
+    "term": {
+      "status": "successful"
+    }
+  },
+  "aggs": {
+    "payment_methods": {
+      "terms": {
+        "field": "payment_method",
+        "size": 10
+      }
+    }
+  }
+}
+
+# Q09: Dakikalık ciro — date_histogram
+GET cafe-payments/_search
+{
+  "size": 0,
+  "query": {
+    "term": {
+      "status": "successful"
+    }
+  },
+  "aggs": {
+    "per_minute": {
+      "date_histogram": {
+        "field": "timestamp",
+        "fixed_interval": "1m",
+        "min_doc_count": 0
+      },
+      "aggs": {
+        "revenue": {
+          "sum": {
+            "field": "total_amount"
+          }
+        }
+      }
+    }
+  }
+}
+
+# Q10: Başarılı ödeme tutarı istatistikleri — stats
+GET cafe-payments/_search
+{
+  "size": 0,
+  "query": {
+    "term": {
+      "status": "successful"
+    }
+  },
+  "aggs": {
+    "payment_stats": {
+      "stats": {
+        "field": "total_amount"
+      }
+    }
+  }
+}
+
+# Q11: Son düzeltilen kayıtlar — term ve sort
+GET cafe-payments/_search
+{
+  "size": 5,
+  "query": {
+    "term": {
+      "quality_status": "REPAIRED"
+    }
+  },
+  "sort": [
+    {
+      "timestamp": "desc"
+    }
+  ]
+}
+
+# Q12: Başarılı, başarısız, iptal dağılımı — terms
+GET cafe-payments/_search
+{
+  "size": 0,
+  "aggs": {
+    "statuses": {
+      "terms": {
+        "field": "status",
+        "size": 10
+      }
+    }
+  }
+}

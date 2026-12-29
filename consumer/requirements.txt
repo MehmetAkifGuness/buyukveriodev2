@@ -1,4 +1,2 @@
-# Note: kafka-python==3.0.13 is pinned for Python 3.13 compatibility (consistent with producer/requirements.txt).
-# Note: PyPI has no elasticsearch==8.15.2 release (8.15.x ends at 8.15.1); 8.15.1 matches Elasticsearch 8.15.2 server API.
 kafka-python==3.0.13
-elasticsearch==8.15.1
+elasticsearch==8.19.3

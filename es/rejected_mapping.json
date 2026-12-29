@@ -1,0 +1,14 @@
+{
+  "settings": {"number_of_shards": 1, "number_of_replicas": 0},
+  "mappings": {
+    "dynamic": "strict",
+    "properties": {
+      "timestamp": {"type": "date"},
+      "source_topic": {"type": "keyword"},
+      "partition": {"type": "integer"},
+      "offset": {"type": "long"},
+      "reason": {"type": "text"},
+      "raw_message": {"type": "text", "index": false}
+    }
+  }
+}

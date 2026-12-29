@@ -1,0 +1,439 @@
+{
+  "verified_at": "2026-12-29T07:14:57.852609+00:00",
+  "passed": true,
+  "scenarios": 9,
+  "idempotent_replay": true,
+  "examples": [
+    {
+      "scenario": "clean",
+      "raw": {
+        "payment_id": "dc596f99-cc03-4afc-aed8-432c0f35b2dc",
+        "timestamp": "2026-12-29T07:14:39.958Z",
+        "register_id": "KASA-03",
+        "product_name": "Brownie",
+        "category": "Tatlı",
+        "quantity": 2,
+        "unit_price": 125.0,
+        "discount_amount": 0.0,
+        "total_amount": 250.0,
+        "currency": "TRY",
+        "payment_method": "cash",
+        "status": "successful"
+      },
+      "partition": 0,
+      "offset": 384,
+      "expected": {
+        "payment_id": "dc596f99-cc03-4afc-aed8-432c0f35b2dc",
+        "timestamp": "2026-12-29T07:14:39.958Z",
+        "register_id": "KASA-03",
+        "product_name": "Brownie",
+        "category": "Tatlı",
+        "quantity": 2,
+        "unit_price": 125.0,
+        "discount_amount": 0.0,
+        "total_amount": 250.0,
+        "currency": "TRY",
+        "payment_method": "cash",
+        "status": "successful",
+        "quality_status": "CLEAN",
+        "repairs": []
+      },
+      "stored": {
+        "payment_id": "dc596f99-cc03-4afc-aed8-432c0f35b2dc",
+        "timestamp": "2026-12-29T07:14:39.958Z",
+        "register_id": "KASA-03",
+        "product_name": "Brownie",
+        "category": "Tatlı",
+        "quantity": 2,
+        "unit_price": 125.0,
+        "discount_amount": 0.0,
+        "total_amount": 250.0,
+        "currency": "TRY",
+        "payment_method": "cash",
+        "status": "successful",
+        "quality_status": "CLEAN",
+        "repairs": []
+      }
+    },
+    {
+      "scenario": "missing_total",
+      "raw": {
+        "payment_id": "08899434-a075-4f90-bd60-99d7e9f95035",
+        "timestamp": "2026-12-29T07:14:40.075Z",
+        "register_id": "KASA-01",
+        "product_name": "Brownie",
+        "category": "Tatlı",
+        "quantity": 4,
+        "unit_price": 125.0,
+        "discount_amount": 25.0,
+        "currency": "TRY",
+        "payment_method": "cash",
+        "status": "successful"
+      },
+      "partition": 1,
+      "offset": 389,
+      "expected": {
+        "payment_id": "08899434-a075-4f90-bd60-99d7e9f95035",
+        "timestamp": "2026-12-29T07:14:40.075Z",
+        "register_id": "KASA-01",
+        "product_name": "Brownie",
+        "category": "Tatlı",
+        "quantity": 4,
+        "unit_price": 125.0,
+        "discount_amount": 25.0,
+        "total_amount": 475.0,
+        "currency": "TRY",
+        "payment_method": "cash",
+        "status": "successful",
+        "quality_status": "REPAIRED",
+        "repairs": [
+          "total_amount"
+        ]
+      },
+      "stored": {
+        "payment_id": "08899434-a075-4f90-bd60-99d7e9f95035",
+        "timestamp": "2026-12-29T07:14:40.075Z",
+        "register_id": "KASA-01",
+        "product_name": "Brownie",
+        "category": "Tatlı",
+        "quantity": 4,
+        "unit_price": 125.0,
+        "discount_amount": 25.0,
+        "total_amount": 475.0,
+        "currency": "TRY",
+        "payment_method": "cash",
+        "status": "successful",
+        "quality_status": "REPAIRED",
+        "repairs": [
+          "total_amount"
+        ]
+      }
+    },
+    {
+      "scenario": "wrong_total",
+      "raw": {
+        "payment_id": "6621db69-db3a-44fa-bb95-35bcce6b0251",
+        "timestamp": "2026-12-29T07:14:40.080Z",
+        "register_id": "KASA-02",
+        "product_name": "Cheesecake",
+        "category": "Tatlı",
+        "quantity": 2,
+        "unit_price": 145.0,
+        "discount_amount": 29.0,
+        "total_amount": 0,
+        "currency": "TRY",
+        "payment_method": "card",
+        "status": "successful"
+      },
+      "partition": 0,
+      "offset": 385,
+      "expected": {
+        "payment_id": "6621db69-db3a-44fa-bb95-35bcce6b0251",
+        "timestamp": "2026-12-29T07:14:40.080Z",
+        "register_id": "KASA-02",
+        "product_name": "Cheesecake",
+        "category": "Tatlı",
+        "quantity": 2,
+        "unit_price": 145.0,
+        "discount_amount": 29.0,
+        "total_amount": 261.0,
+        "currency": "TRY",
+        "payment_method": "card",
+        "status": "successful",
+        "quality_status": "REPAIRED",
+        "repairs": [
+          "total_amount"
+        ]
+      },
+      "stored": {
+        "payment_id": "6621db69-db3a-44fa-bb95-35bcce6b0251",
+        "timestamp": "2026-12-29T07:14:40.080Z",
+        "register_id": "KASA-02",
+        "product_name": "Cheesecake",
+        "category": "Tatlı",
+        "quantity": 2,
+        "unit_price": 145.0,
+        "discount_amount": 29.0,
+        "total_amount": 261.0,
+        "currency": "TRY",
+        "payment_method": "card",
+        "status": "successful",
+        "quality_status": "REPAIRED",
+        "repairs": [
+          "total_amount"
+        ]
+      }
+    },
+    {
+      "scenario": "numeric_strings",
+      "raw": {
+        "payment_id": "bfded10b-a729-4fbf-ac40-42913f519157",
+        "timestamp": "2026-12-29T07:14:40.083Z",
+        "register_id": "KASA-02",
+        "product_name": "Brownie",
+        "category": "Tatlı",
+        "quantity": "2",
+        "unit_price": "125,0",
+        "discount_amount": "25,0",
+        "total_amount": 225.0,
+        "currency": "TRY",
+        "payment_method": "card",
+        "status": "successful"
+      },
+      "partition": 2,
+      "offset": 376,
+      "expected": {
+        "payment_id": "bfded10b-a729-4fbf-ac40-42913f519157",
+        "timestamp": "2026-12-29T07:14:40.083Z",
+        "register_id": "KASA-02",
+        "product_name": "Brownie",
+        "category": "Tatlı",
+        "quantity": 2,
+        "unit_price": 125.0,
+        "discount_amount": 25.0,
+        "total_amount": 225.0,
+        "currency": "TRY",
+        "payment_method": "card",
+        "status": "successful",
+        "quality_status": "REPAIRED",
+        "repairs": [
+          "quantity",
+          "unit_price",
+          "discount_amount"
+        ]
+      },
+      "stored": {
+        "payment_id": "bfded10b-a729-4fbf-ac40-42913f519157",
+        "timestamp": "2026-12-29T07:14:40.083Z",
+        "register_id": "KASA-02",
+        "product_name": "Brownie",
+        "category": "Tatlı",
+        "quantity": 2,
+        "unit_price": 125.0,
+        "discount_amount": 25.0,
+        "total_amount": 225.0,
+        "currency": "TRY",
+        "payment_method": "card",
+        "status": "successful",
+        "quality_status": "REPAIRED",
+        "repairs": [
+          "quantity",
+          "unit_price",
+          "discount_amount"
+        ]
+      }
+    },
+    {
+      "scenario": "payment_method",
+      "raw": {
+        "payment_id": "52ce39c1-7dd2-42ac-b8a1-e2e6a393e547",
+        "timestamp": "2026-12-29T07:14:40.087Z",
+        "register_id": "KASA-02",
+        "product_name": "Brownie",
+        "category": "Tatlı",
+        "quantity": 1,
+        "unit_price": 125.0,
+        "discount_amount": 12.5,
+        "total_amount": 112.5,
+        "currency": "TRY",
+        "payment_method": " NAKİT ",
+        "status": "successful"
+      },
+      "partition": 0,
+      "offset": 386,
+      "expected": {
+        "payment_id": "52ce39c1-7dd2-42ac-b8a1-e2e6a393e547",
+        "timestamp": "2026-12-29T07:14:40.087Z",
+        "register_id": "KASA-02",
+        "product_name": "Brownie",
+        "category": "Tatlı",
+        "quantity": 1,
+        "unit_price": 125.0,
+        "discount_amount": 12.5,
+        "total_amount": 112.5,
+        "currency": "TRY",
+        "payment_method": "cash",
+        "status": "successful",
+        "quality_status": "REPAIRED",
+        "repairs": [
+          "payment_method"
+        ]
+      },
+      "stored": {
+        "payment_id": "52ce39c1-7dd2-42ac-b8a1-e2e6a393e547",
+        "timestamp": "2026-12-29T07:14:40.087Z",
+        "register_id": "KASA-02",
+        "product_name": "Brownie",
+        "category": "Tatlı",
+        "quantity": 1,
+        "unit_price": 125.0,
+        "discount_amount": 12.5,
+        "total_amount": 112.5,
+        "currency": "TRY",
+        "payment_method": "cash",
+        "status": "successful",
+        "quality_status": "REPAIRED",
+        "repairs": [
+          "payment_method"
+        ]
+      }
+    },
+    {
+      "scenario": "negative_quantity",
+      "raw": {
+        "payment_id": "05ed86aa-af8c-4f30-a2ba-66b1a62bb321",
+        "timestamp": "2026-12-29T07:14:40.091Z",
+        "register_id": "KASA-03",
+        "product_name": "Cheesecake",
+        "category": "Tatlı",
+        "quantity": -1,
+        "unit_price": 145.0,
+        "discount_amount": 0.0,
+        "total_amount": 290.0,
+        "currency": "TRY",
+        "payment_method": "cash",
+        "status": "successful"
+      },
+      "partition": 2,
+      "offset": 377,
+      "rejection_reason": "quantity: geçersiz sayı aralığı",
+      "stored": {
+        "timestamp": "2026-12-29T07:14:57.121472+00:00",
+        "source_topic": "cafe.payments",
+        "partition": 2,
+        "offset": 377,
+        "reason": "quantity: geçersiz sayı aralığı",
+        "raw_message": "{\"payment_id\": \"05ed86aa-af8c-4f30-a2ba-66b1a62bb321\", \"timestamp\": \"2026-12-29T07:14:40.091Z\", \"register_id\": \"KASA-03\", \"product_name\": \"Cheesecake\", \"category\": \"Tatlı\", \"quantity\": -1, \"unit_price\": 145.0, \"discount_amount\": 0.0, \"total_amount\": 290.0, \"currency\": \"TRY\", \"payment_method\": \"cash\", \"status\": \"successful\"}"
+      }
+    },
+    {
+      "scenario": "missing_timestamp",
+      "raw": {
+        "payment_id": "9377f75f-7538-4dca-8e8b-a4b0b6315efb",
+        "register_id": "KASA-03",
+        "product_name": "Brownie",
+        "category": "Tatlı",
+        "quantity": 2,
+        "unit_price": 125.0,
+        "discount_amount": 0.0,
+        "total_amount": 250.0,
+        "currency": "TRY",
+        "payment_method": "cash",
+        "status": "successful"
+      },
+      "partition": 2,
+      "offset": 378,
+      "rejection_reason": "timestamp: saat dilimli ISO tarih gerekli",
+      "stored": {
+        "timestamp": "2026-12-29T07:14:57.131367+00:00",
+        "source_topic": "cafe.payments",
+        "partition": 2,
+        "offset": 378,
+        "reason": "timestamp: saat dilimli ISO tarih gerekli",
+        "raw_message": "{\"payment_id\": \"9377f75f-7538-4dca-8e8b-a4b0b6315efb\", \"register_id\": \"KASA-03\", \"product_name\": \"Brownie\", \"category\": \"Tatlı\", \"quantity\": 2, \"unit_price\": 125.0, \"discount_amount\": 0.0, \"total_amount\": 250.0, \"currency\": \"TRY\", \"payment_method\": \"cash\", \"status\": \"successful\"}"
+      }
+    },
+    {
+      "scenario": "failed",
+      "raw": {
+        "payment_id": "c90ac144-e5ae-49d6-a199-d9b60d72c6bb",
+        "timestamp": "2026-12-29T07:14:40.097Z",
+        "register_id": "KASA-03",
+        "product_name": "Türk Kahvesi",
+        "category": "Kahve",
+        "quantity": 3,
+        "unit_price": 75.0,
+        "discount_amount": 0.0,
+        "total_amount": 225.0,
+        "currency": "TRY",
+        "payment_method": "card",
+        "status": "failed"
+      },
+      "partition": 0,
+      "offset": 387,
+      "expected": {
+        "payment_id": "c90ac144-e5ae-49d6-a199-d9b60d72c6bb",
+        "timestamp": "2026-12-29T07:14:40.097Z",
+        "register_id": "KASA-03",
+        "product_name": "Türk Kahvesi",
+        "category": "Kahve",
+        "quantity": 3,
+        "unit_price": 75.0,
+        "discount_amount": 0.0,
+        "total_amount": 225.0,
+        "currency": "TRY",
+        "payment_method": "card",
+        "status": "failed",
+        "quality_status": "CLEAN",
+        "repairs": []
+      },
+      "stored": {
+        "payment_id": "c90ac144-e5ae-49d6-a199-d9b60d72c6bb",
+        "timestamp": "2026-12-29T07:14:40.097Z",
+        "register_id": "KASA-03",
+        "product_name": "Türk Kahvesi",
+        "category": "Kahve",
+        "quantity": 3,
+        "unit_price": 75.0,
+        "discount_amount": 0.0,
+        "total_amount": 225.0,
+        "currency": "TRY",
+        "payment_method": "card",
+        "status": "failed",
+        "quality_status": "CLEAN",
+        "repairs": []
+      }
+    },
+    {
+      "scenario": "cancelled",
+      "raw": {
+        "payment_id": "1bae061c-2e92-48a4-ac8a-f1833d3afa88",
+        "timestamp": "2026-12-29T07:14:40.102Z",
+        "register_id": "KASA-01",
+        "product_name": "Brownie",
+        "category": "Tatlı",
+        "quantity": 3,
+        "unit_price": 125.0,
+        "discount_amount": 0.0,
+        "total_amount": 375.0,
+        "currency": "TRY",
+        "payment_method": "card",
+        "status": "cancelled"
+      },
+      "partition": 2,
+      "offset": 379,
+      "expected": {
+        "payment_id": "1bae061c-2e92-48a4-ac8a-f1833d3afa88",
+        "timestamp": "2026-12-29T07:14:40.102Z",
+        "register_id": "KASA-01",
+        "product_name": "Brownie",
+        "category": "Tatlı",
+        "quantity": 3,
+        "unit_price": 125.0,
+        "discount_amount": 0.0,
+        "total_amount": 375.0,
+        "currency": "TRY",
+        "payment_method": "card",
+        "status": "cancelled",
+        "quality_status": "CLEAN",
+        "repairs": []
+      },
+      "stored": {
+        "payment_id": "1bae061c-2e92-48a4-ac8a-f1833d3afa88",
+        "timestamp": "2026-12-29T07:14:40.102Z",
+        "register_id": "KASA-01",
+        "product_name": "Brownie",
+        "category": "Tatlı",
+        "quantity": 3,
+        "unit_price": 125.0,
+        "discount_amount": 0.0,
+        "total_amount": 375.0,
+        "currency": "TRY",
+        "payment_method": "card",
+        "status": "cancelled",
+        "quality_status": "CLEAN",
+        "repairs": []
+      }
+    }
+  ]
+}

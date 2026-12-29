@@ -1,22 +1,10 @@
-# Python
 .venv/
-venv/
 __pycache__/
 *.py[cod]
-*.pyc
-*$py.class
-
-# Environment & secrets
 .env
 .env.*
 !.env.example
-
-# Local data volumes
-es_data/
-
-# IDE & OS
-.vscode/
+.serena/
 .idea/
-.DS_Store
-Thumbs.db
-*.log
+.vscode/
+logs/

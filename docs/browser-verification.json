@@ -1,0 +1,53 @@
+{
+  "verifiedAt": "2026-12-29T07:13:40.693Z",
+  "panelsRendered": 8,
+  "documentsBefore": 821,
+  "documentsAfter": 861,
+  "screenshotChanged": true,
+  "httpErrors": [
+    {
+      "url": "http://127.0.0.1:5601/internal/security/user_profile?dataPath=userSettings",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5601/internal/security/user_profile?dataPath=avatar%2CuserSettings",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5601/api/streams/_status",
+      "status": 500
+    },
+    {
+      "url": "http://127.0.0.1:5601/internal/security/user_profile?dataPath=avatar",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5601/internal/elastic_assistant/capabilities",
+      "status": 500
+    },
+    {
+      "url": "http://127.0.0.1:5601/internal/api/intercepts/user_interaction/productInterceptTrigger",
+      "status": 403
+    },
+    {
+      "url": "http://127.0.0.1:5601/internal/api/intercepts/user_interaction/productTrialInterceptTrigger:8.19.27",
+      "status": 403
+    },
+    {
+      "url": "http://127.0.0.1:5601/internal/api/intercepts/user_interaction/productUpgradeInterceptTrigger:8.19.27",
+      "status": 403
+    },
+    {
+      "url": "http://127.0.0.1:5601/internal/security/user_profile?dataPath=avatar",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5601/internal/security/user_profile?dataPath=avatar",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5601/internal/security/user_profile?dataPath=avatar",
+      "status": 404
+    }
+  ]
+}

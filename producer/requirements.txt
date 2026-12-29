@@ -1,4 +1,1 @@
-# Note: kafka-python==2.0.2 is incompatible with Python 3.13 (missing kafka.vendor.six.moves)
-# and does not support enable_idempotence=True; pinned to Python 3.13 + idempotence compatible release.
 kafka-python==3.0.13
-websockets==13.1
