@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-from .dashboard_objects import DATA_VIEW_ID, DASHBOARD_ID, SEARCH_ID, objects
+from .dashboard_objects import DATA_VIEW_ID, DASHBOARD_ID, HISTORY_DASHBOARD_ID, SEARCH_ID, objects
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,12 +40,14 @@ def main():
                 {"attributes": obj["attributes"], "references": obj["references"]})
     exported = request(base, "/api/saved_objects/_export", {
         "objects": [{"type": "dashboard", "id": DASHBOARD_ID},
+                    {"type": "dashboard", "id": HISTORY_DASHBOARD_ID},
                     {"type": "search", "id": SEARCH_ID},
                     {"type": "index-pattern", "id": "cafe-rejected-view"}],
         "includeReferencesDeep": True,
     })
     (ROOT / "kibana" / "saved-objects.ndjson").write_bytes(exported)
     print(f"Dashboard: {base}/app/dashboards#/view/{DASHBOARD_ID}")
+    print(f"30 günlük analiz: {base}/app/dashboards#/view/{HISTORY_DASHBOARD_ID}")
     print(f"Discover: {base}/app/discover#/view/{SEARCH_ID}")
 
 

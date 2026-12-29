@@ -202,6 +202,79 @@ Süreç çıktıları `logs/producer.jsonl`, `logs/consumer.jsonl`; hatalar
 `logs/producer-errors.log`, `logs/consumer-errors.log` dosyalarına yazılır.
 Demo yeniden başladığında bu günlükler yenilenir; Kafka/Elasticsearch verileri kalır.
 
+## 100.000 geçmiş ödeme ve canlı akış
+
+Geçmiş veri yüklemesi yeni kurulumda şu komutla yapılır:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.load_history
+```
+
+Bu komut son tamamlanmış 30 güne 100.000 simülasyon olayı dağıtır. Türkiye saatine
+göre 07.00–22.59 arasında veri üretilir; yoğun saatler ve hafta sonları daha ağırlıklıdır.
+Sabah kahve, öğleden sonra tatlı seçimi artar. %12 kontrollü hata eklenir.
+Veriler gerçek geçmiş satışlar değildir; tarihler simülasyon için geriye alınır.
+
+Her yükleme ayrı `cafe.history.<run_id>` topic'i ve consumer grubu kullanır.
+Kafka gönderimleri topludur; consumer en fazla 500 kaydı bulk ile yazar. Bir batch'in
+tamamı başarıyla yazılmadan hiçbir partition offset'i commit edilmez. Kısmi hatada
+batch tekrar işlenebilir; aynı belge kimlikleri mükerrer belge oluşturmaz.
+Sonuçlar mevcut `cafe-payments` ve `cafe-payments-rejected` indekslerine eklenir.
+
+Gerçek yükleme raporu: [docs/historical-load.json](docs/historical-load.json).
+Rapor; Kafka onaylı, commit edilmiş ve tek tek Elasticsearch kimlikleri üzerinden
+doğrulanmış kayıt sayılarını içerir. 100.000 olayın bir bölümü reddedilir;
+100.000 geçerli satış anlamına gelmez. 500 kayıtlık pilot da inceleme için saklanmıştır.
+Veriler Docker volume'larındadır; GitHub yalnızca kodu ve raporu taşır.
+
+Aynı rapor dosyası varsa komut tekrar veri eklemeyi reddeder. Bilinçli olarak yeni
+bir yükleme yapmak için farklı bir `--output` dosyası belirtin; bu yeni veriler ekler.
+Yükleme başarısızsa topic ve grup raporda bulunur; mevcut Kafka mesajları aynı
+topic/grup ile consumer yeniden başlatılarak işlenebilir.
+
+- [30 günlük geçmiş analiz](http://localhost:5601/app/dashboards#/view/cafe-history-dashboard):
+  son tamamlanmış 30 gün, saatlik ciro; otomatik yenileme kapalı.
+- [Canlı görünüm](http://localhost:5601/app/dashboards#/view/cafe-live-dashboard):
+  son 15 dakika, dakikalık ciro; 5 saniyelik yenileme.
+
+İki dashboard'u kurmak/güncellemek için `python -m kibana.setup_kibana` kullanılır.
+Canlı demo varsayılan olarak yaklaşık saniyede 5 ödeme üretir:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.run_demo
+```
+
+`--interval 0.1` ile yaklaşık 10/s hedeflenebilir; gerçek hız Kafka onay gecikmesine
+bağlıdır. Bağımsız producer'ın önceki varsayılanı saniyede 1 olarak korunur.
+Q09 sorgusu son 15 dakikayla sınırlandırılmıştır; uzun dönem için 30 günlük
+dashboard saatlik bucket kullanır.
+
+## Jupyter ile sunum
+
+Sunum dosyası: [notebooks/kafe_sunumu.ipynb](notebooks/kafe_sunumu.ipynb).
+Python ve servisler yukarıdaki adımlarla hazır olduktan sonra proje dizininde:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r notebooks/requirements.txt
+.\.venv\Scripts\python.exe -m jupyterlab notebooks/kafe_sunumu.ipynb
+```
+
+JupyterLab'i bu komutla açarak projenin sanal ortamını kullanın. Notebook'ta
+Python 3 (ipykernel) kernel'ini seçin. Hücreleri `Shift+Enter` ile sırayla veya
+Run → Run All Cells ile çalıştırın. Kaydedilmiş çıktılar doğrulama anına aittir;
+yeniden çalıştırıldığında gerçek servislerden güncel sonuçlar alınır.
+
+Sunum; mimariyi, ödeme tablosunu, 6 hata senaryosunu, 20 saniyelik gerçek veri
+akışını, 12 sorgunun DSL ve yanıtlarını, Kibana bağlantılarını ve birim testlerini
+içerir. Demo süresi `DEMO_SECONDS` ile değişir. Süre dolunca veya Interrupt
+gönderilince bu demonun producer ve consumer süreçleri kapatılır. Veri indekslerde
+kalır. Aynı anda başka bir demo çalıştırmayın.
+
+Notebook çekirdek veri işleme kodunu mevcut modüllerden çağırır. Jupyter
+bağımlılıkları yalnızca sunum içindir; terminalden çalışan veri hattı bunlara ihtiyaç duymaz.
+İlk Kibana kurulumu için notebook'taki `SETUP_KIBANA` seçeneği kullanılabilir;
+bu seçenek projeye ait aynı kimlikli panel tanımlarını günceller.
+
 ## Teslim belgeleri
 
 - [Final raporu](docs/final-report.md)

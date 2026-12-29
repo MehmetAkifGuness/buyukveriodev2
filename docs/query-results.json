@@ -1,5 +1,5 @@
 {
-  "executed_at": "2026-12-29T07:14:58.914091+00:00",
+  "executed_at": "2026-12-29T12:15:51.218755+00:00",
   "index": "cafe-payments",
   "queries": [
     {
@@ -14,7 +14,7 @@
         }
       },
       "response": {
-        "took": 4,
+        "took": 17,
         "timed_out": false,
         "_shards": {
           "total": 1,
@@ -24,25 +24,25 @@
         },
         "hits": {
           "total": {
-            "value": 538,
-            "relation": "eq"
+            "value": 10000,
+            "relation": "gte"
           },
-          "max_score": 0.6872024,
+          "max_score": 0.69524276,
           "hits": [
             {
               "_index": "cafe-payments",
-              "_id": "e490bd20-8ca8-4db4-b561-eb968589cf73",
-              "_score": 0.6872024,
+              "_id": "5fa94ff4-e2ab-46f7-abc8-ae5cc36b937f",
+              "_score": 0.69524276,
               "_source": {
-                "payment_id": "e490bd20-8ca8-4db4-b561-eb968589cf73",
-                "timestamp": "2026-12-29T06:54:25.640Z",
+                "payment_id": "5fa94ff4-e2ab-46f7-abc8-ae5cc36b937f",
+                "timestamp": "2026-12-09T12:09:29.344Z",
                 "register_id": "KASA-01",
-                "product_name": "Brownie",
-                "category": "Tatlı",
-                "quantity": 3,
-                "unit_price": 125.0,
+                "product_name": "Türk Kahvesi",
+                "category": "Kahve",
+                "quantity": 4,
+                "unit_price": 75.0,
                 "discount_amount": 0.0,
-                "total_amount": 375.0,
+                "total_amount": 300.0,
                 "currency": "TRY",
                 "payment_method": "cash",
                 "status": "successful",
@@ -52,81 +52,83 @@
             },
             {
               "_index": "cafe-payments",
-              "_id": "8bd38683-7fb4-4821-be86-0c7056ed22a7",
-              "_score": 0.6872024,
+              "_id": "dff984ed-0b66-431b-924d-cb08456f21cd",
+              "_score": 0.69524276,
               "_source": {
-                "payment_id": "8bd38683-7fb4-4821-be86-0c7056ed22a7",
-                "timestamp": "2026-12-29T06:58:17.002Z",
+                "payment_id": "dff984ed-0b66-431b-924d-cb08456f21cd",
+                "timestamp": "2026-12-06T12:50:23.889Z",
+                "register_id": "KASA-02",
+                "product_name": "Cheesecake",
+                "category": "Tatlı",
+                "quantity": 4,
+                "unit_price": 145.0,
+                "discount_amount": 0.0,
+                "total_amount": 580.0,
+                "currency": "TRY",
+                "payment_method": "cash",
+                "status": "successful",
+                "quality_status": "REPAIRED",
+                "repairs": [
+                  "payment_method"
+                ]
+              }
+            },
+            {
+              "_index": "cafe-payments",
+              "_id": "1288b35e-ec69-43b2-8842-9a13329b9ddf",
+              "_score": 0.69524276,
+              "_source": {
+                "payment_id": "1288b35e-ec69-43b2-8842-9a13329b9ddf",
+                "timestamp": "2026-12-12T17:18:04.673Z",
+                "register_id": "KASA-02",
+                "product_name": "Americano",
+                "category": "Kahve",
+                "quantity": 4,
+                "unit_price": 90.0,
+                "discount_amount": 18.0,
+                "total_amount": 342.0,
+                "currency": "TRY",
+                "payment_method": "cash",
+                "status": "successful",
+                "quality_status": "CLEAN",
+                "repairs": []
+              }
+            },
+            {
+              "_index": "cafe-payments",
+              "_id": "70eb8584-7331-42c8-8e5c-ac0e8cadf786",
+              "_score": 0.69524276,
+              "_source": {
+                "payment_id": "70eb8584-7331-42c8-8e5c-ac0e8cadf786",
+                "timestamp": "2026-12-16T10:03:35.476Z",
                 "register_id": "KASA-01",
                 "product_name": "Çay",
                 "category": "Çay",
-                "quantity": 4,
-                "unit_price": 35.0,
-                "discount_amount": 7.0,
-                "total_amount": 133.0,
-                "currency": "TRY",
-                "payment_method": "cash",
-                "status": "successful",
-                "quality_status": "CLEAN",
-                "repairs": []
-              }
-            },
-            {
-              "_index": "cafe-payments",
-              "_id": "46fd0641-b87b-42c8-9564-3e8cd82e9d64",
-              "_score": 0.6872024,
-              "_source": {
-                "payment_id": "46fd0641-b87b-42c8-9564-3e8cd82e9d64",
-                "timestamp": "2026-12-29T06:58:32.140Z",
-                "register_id": "KASA-03",
-                "product_name": "Türk Kahvesi",
-                "category": "Kahve",
-                "quantity": 3,
-                "unit_price": 75.0,
-                "discount_amount": 22.5,
-                "total_amount": 202.5,
-                "currency": "TRY",
-                "payment_method": "cash",
-                "status": "successful",
-                "quality_status": "CLEAN",
-                "repairs": []
-              }
-            },
-            {
-              "_index": "cafe-payments",
-              "_id": "4b9d66fd-6240-4443-82cb-4a60bba527bd",
-              "_score": 0.6872024,
-              "_source": {
-                "payment_id": "4b9d66fd-6240-4443-82cb-4a60bba527bd",
-                "timestamp": "2026-12-29T06:58:35.167Z",
-                "register_id": "KASA-03",
-                "product_name": "Americano",
-                "category": "Kahve",
-                "quantity": 3,
-                "unit_price": 90.0,
-                "discount_amount": 0.0,
-                "total_amount": 270.0,
-                "currency": "TRY",
-                "payment_method": "cash",
-                "status": "successful",
-                "quality_status": "CLEAN",
-                "repairs": []
-              }
-            },
-            {
-              "_index": "cafe-payments",
-              "_id": "1a5e1250-2eda-4d6e-ab27-492eb8b41356",
-              "_score": 0.6872024,
-              "_source": {
-                "payment_id": "1a5e1250-2eda-4d6e-ab27-492eb8b41356",
-                "timestamp": "2026-12-29T06:58:45.259Z",
-                "register_id": "KASA-03",
-                "product_name": "Cheesecake",
-                "category": "Tatlı",
                 "quantity": 2,
-                "unit_price": 145.0,
+                "unit_price": 35.0,
+                "discount_amount": 3.5,
+                "total_amount": 66.5,
+                "currency": "TRY",
+                "payment_method": "cash",
+                "status": "cancelled",
+                "quality_status": "CLEAN",
+                "repairs": []
+              }
+            },
+            {
+              "_index": "cafe-payments",
+              "_id": "7903842f-eb00-4621-b53e-ad6f19ae819b",
+              "_score": 0.69524276,
+              "_source": {
+                "payment_id": "7903842f-eb00-4621-b53e-ad6f19ae819b",
+                "timestamp": "2026-12-07T06:50:24.937Z",
+                "register_id": "KASA-01",
+                "product_name": "Latte",
+                "category": "Kahve",
+                "quantity": 4,
+                "unit_price": 110.0,
                 "discount_amount": 0.0,
-                "total_amount": 290.0,
+                "total_amount": 440.0,
                 "currency": "TRY",
                 "payment_method": "cash",
                 "status": "successful",
@@ -153,7 +155,7 @@
         }
       },
       "response": {
-        "took": 4,
+        "took": 19,
         "timed_out": false,
         "_shards": {
           "total": 1,
@@ -163,46 +165,25 @@
         },
         "hits": {
           "total": {
-            "value": 540,
-            "relation": "eq"
+            "value": 10000,
+            "relation": "gte"
           },
           "max_score": 1.0,
           "hits": [
             {
               "_index": "cafe-payments",
-              "_id": "eefac63e-478b-4a13-ae4f-8b0f0ef28b8e",
+              "_id": "5fa94ff4-e2ab-46f7-abc8-ae5cc36b937f",
               "_score": 1.0,
               "_source": {
-                "payment_id": "eefac63e-478b-4a13-ae4f-8b0f0ef28b8e",
-                "timestamp": "2026-12-29T06:54:25.387Z",
+                "payment_id": "5fa94ff4-e2ab-46f7-abc8-ae5cc36b937f",
+                "timestamp": "2026-12-09T12:09:29.344Z",
                 "register_id": "KASA-01",
-                "product_name": "Cheesecake",
-                "category": "Tatlı",
-                "quantity": 2,
-                "unit_price": 145.0,
-                "discount_amount": 14.5,
-                "total_amount": 275.5,
-                "currency": "TRY",
-                "payment_method": "card",
-                "status": "successful",
-                "quality_status": "CLEAN",
-                "repairs": []
-              }
-            },
-            {
-              "_index": "cafe-payments",
-              "_id": "e490bd20-8ca8-4db4-b561-eb968589cf73",
-              "_score": 1.0,
-              "_source": {
-                "payment_id": "e490bd20-8ca8-4db4-b561-eb968589cf73",
-                "timestamp": "2026-12-29T06:54:25.640Z",
-                "register_id": "KASA-01",
-                "product_name": "Brownie",
-                "category": "Tatlı",
-                "quantity": 3,
-                "unit_price": 125.0,
+                "product_name": "Türk Kahvesi",
+                "category": "Kahve",
+                "quantity": 4,
+                "unit_price": 75.0,
                 "discount_amount": 0.0,
-                "total_amount": 375.0,
+                "total_amount": 300.0,
                 "currency": "TRY",
                 "payment_method": "cash",
                 "status": "successful",
@@ -212,18 +193,18 @@
             },
             {
               "_index": "cafe-payments",
-              "_id": "77cd92cb-1d8d-4d18-857d-033146b7c47e",
+              "_id": "584cce43-c30a-43b9-bd8d-14b92b89fb64",
               "_score": 1.0,
               "_source": {
-                "payment_id": "77cd92cb-1d8d-4d18-857d-033146b7c47e",
-                "timestamp": "2026-12-29T06:58:20.025Z",
+                "payment_id": "584cce43-c30a-43b9-bd8d-14b92b89fb64",
+                "timestamp": "2026-12-22T12:04:18.319Z",
                 "register_id": "KASA-03",
-                "product_name": "Türk Kahvesi",
-                "category": "Kahve",
-                "quantity": 4,
-                "unit_price": 75.0,
-                "discount_amount": 15.0,
-                "total_amount": 285.0,
+                "product_name": "Brownie",
+                "category": "Tatlı",
+                "quantity": 3,
+                "unit_price": 125.0,
+                "discount_amount": 0.0,
+                "total_amount": 375.0,
                 "currency": "TRY",
                 "payment_method": "card",
                 "status": "successful",
@@ -233,20 +214,20 @@
             },
             {
               "_index": "cafe-payments",
-              "_id": "da565f86-0b68-4c92-b69f-c0f2a0da0b40",
+              "_id": "1288b35e-ec69-43b2-8842-9a13329b9ddf",
               "_score": 1.0,
               "_source": {
-                "payment_id": "da565f86-0b68-4c92-b69f-c0f2a0da0b40",
-                "timestamp": "2026-12-29T06:58:27.109Z",
-                "register_id": "KASA-01",
+                "payment_id": "1288b35e-ec69-43b2-8842-9a13329b9ddf",
+                "timestamp": "2026-12-12T17:18:04.673Z",
+                "register_id": "KASA-02",
                 "product_name": "Americano",
                 "category": "Kahve",
-                "quantity": 3,
+                "quantity": 4,
                 "unit_price": 90.0,
-                "discount_amount": 0.0,
-                "total_amount": 270.0,
+                "discount_amount": 18.0,
+                "total_amount": 342.0,
                 "currency": "TRY",
-                "payment_method": "card",
+                "payment_method": "cash",
                 "status": "successful",
                 "quality_status": "CLEAN",
                 "repairs": []
@@ -254,18 +235,41 @@
             },
             {
               "_index": "cafe-payments",
-              "_id": "46fd0641-b87b-42c8-9564-3e8cd82e9d64",
+              "_id": "df70036c-a5fa-428b-bb52-9d798ebcdebe",
               "_score": 1.0,
               "_source": {
-                "payment_id": "46fd0641-b87b-42c8-9564-3e8cd82e9d64",
-                "timestamp": "2026-12-29T06:58:32.140Z",
-                "register_id": "KASA-03",
-                "product_name": "Türk Kahvesi",
-                "category": "Kahve",
+                "payment_id": "df70036c-a5fa-428b-bb52-9d798ebcdebe",
+                "timestamp": "2026-11-29T13:58:41.834Z",
+                "register_id": "KASA-01",
+                "product_name": "Cheesecake",
+                "category": "Tatlı",
                 "quantity": 3,
-                "unit_price": 75.0,
-                "discount_amount": 22.5,
-                "total_amount": 202.5,
+                "unit_price": 145.0,
+                "discount_amount": 0.0,
+                "total_amount": 435.0,
+                "currency": "TRY",
+                "payment_method": "card",
+                "status": "successful",
+                "quality_status": "REPAIRED",
+                "repairs": [
+                  "total_amount"
+                ]
+              }
+            },
+            {
+              "_index": "cafe-payments",
+              "_id": "7903842f-eb00-4621-b53e-ad6f19ae819b",
+              "_score": 1.0,
+              "_source": {
+                "payment_id": "7903842f-eb00-4621-b53e-ad6f19ae819b",
+                "timestamp": "2026-12-07T06:50:24.937Z",
+                "register_id": "KASA-01",
+                "product_name": "Latte",
+                "category": "Kahve",
+                "quantity": 4,
+                "unit_price": 110.0,
+                "discount_amount": 0.0,
+                "total_amount": 440.0,
                 "currency": "TRY",
                 "payment_method": "cash",
                 "status": "successful",
@@ -292,7 +296,7 @@
         }
       },
       "response": {
-        "took": 6,
+        "took": 20,
         "timed_out": false,
         "_shards": {
           "total": 1,
@@ -302,82 +306,19 @@
         },
         "hits": {
           "total": {
-            "value": 136,
-            "relation": "eq"
+            "value": 10000,
+            "relation": "gte"
           },
-          "max_score": 3.1477737,
+          "max_score": 2.949997,
           "hits": [
             {
               "_index": "cafe-payments",
-              "_id": "77cd92cb-1d8d-4d18-857d-033146b7c47e",
-              "_score": 3.1477737,
+              "_id": "5fa94ff4-e2ab-46f7-abc8-ae5cc36b937f",
+              "_score": 2.949997,
               "_source": {
-                "payment_id": "77cd92cb-1d8d-4d18-857d-033146b7c47e",
-                "timestamp": "2026-12-29T06:58:20.025Z",
-                "register_id": "KASA-03",
-                "product_name": "Türk Kahvesi",
-                "category": "Kahve",
-                "quantity": 4,
-                "unit_price": 75.0,
-                "discount_amount": 15.0,
-                "total_amount": 285.0,
-                "currency": "TRY",
-                "payment_method": "card",
-                "status": "successful",
-                "quality_status": "CLEAN",
-                "repairs": []
-              }
-            },
-            {
-              "_index": "cafe-payments",
-              "_id": "46fd0641-b87b-42c8-9564-3e8cd82e9d64",
-              "_score": 3.1477737,
-              "_source": {
-                "payment_id": "46fd0641-b87b-42c8-9564-3e8cd82e9d64",
-                "timestamp": "2026-12-29T06:58:32.140Z",
-                "register_id": "KASA-03",
-                "product_name": "Türk Kahvesi",
-                "category": "Kahve",
-                "quantity": 3,
-                "unit_price": 75.0,
-                "discount_amount": 22.5,
-                "total_amount": 202.5,
-                "currency": "TRY",
-                "payment_method": "cash",
-                "status": "successful",
-                "quality_status": "CLEAN",
-                "repairs": []
-              }
-            },
-            {
-              "_index": "cafe-payments",
-              "_id": "1cb8e841-3879-444b-a516-6bb513b3d730",
-              "_score": 3.1477737,
-              "_source": {
-                "payment_id": "1cb8e841-3879-444b-a516-6bb513b3d730",
-                "timestamp": "2026-12-29T06:59:04.421Z",
+                "payment_id": "5fa94ff4-e2ab-46f7-abc8-ae5cc36b937f",
+                "timestamp": "2026-12-09T12:09:29.344Z",
                 "register_id": "KASA-01",
-                "product_name": "Türk Kahvesi",
-                "category": "Kahve",
-                "quantity": 2,
-                "unit_price": 75.0,
-                "discount_amount": 0.0,
-                "total_amount": 150.0,
-                "currency": "TRY",
-                "payment_method": "card",
-                "status": "successful",
-                "quality_status": "CLEAN",
-                "repairs": []
-              }
-            },
-            {
-              "_index": "cafe-payments",
-              "_id": "81700bfe-504c-4c48-b9ed-07a1442a841f",
-              "_score": 3.1477737,
-              "_source": {
-                "payment_id": "81700bfe-504c-4c48-b9ed-07a1442a841f",
-                "timestamp": "2026-12-29T06:59:35.681Z",
-                "register_id": "KASA-03",
                 "product_name": "Türk Kahvesi",
                 "category": "Kahve",
                 "quantity": 4,
@@ -385,6 +326,48 @@
                 "discount_amount": 0.0,
                 "total_amount": 300.0,
                 "currency": "TRY",
+                "payment_method": "cash",
+                "status": "successful",
+                "quality_status": "CLEAN",
+                "repairs": []
+              }
+            },
+            {
+              "_index": "cafe-payments",
+              "_id": "c80d5e71-91d3-413a-8221-1f96d97b9e4e",
+              "_score": 2.949997,
+              "_source": {
+                "payment_id": "c80d5e71-91d3-413a-8221-1f96d97b9e4e",
+                "timestamp": "2026-12-03T06:02:25.733Z",
+                "register_id": "KASA-02",
+                "product_name": "Türk Kahvesi",
+                "category": "Kahve",
+                "quantity": 1,
+                "unit_price": 75.0,
+                "discount_amount": 0.0,
+                "total_amount": 75.0,
+                "currency": "TRY",
+                "payment_method": "cash",
+                "status": "successful",
+                "quality_status": "CLEAN",
+                "repairs": []
+              }
+            },
+            {
+              "_index": "cafe-payments",
+              "_id": "6541e5cc-5bea-4e34-b7f5-5ac08738ed15",
+              "_score": 2.949997,
+              "_source": {
+                "payment_id": "6541e5cc-5bea-4e34-b7f5-5ac08738ed15",
+                "timestamp": "2026-12-09T09:34:45.678Z",
+                "register_id": "KASA-03",
+                "product_name": "Türk Kahvesi",
+                "category": "Kahve",
+                "quantity": 4,
+                "unit_price": 75.0,
+                "discount_amount": 30.0,
+                "total_amount": 270.0,
+                "currency": "TRY",
                 "payment_method": "card",
                 "status": "successful",
                 "quality_status": "CLEAN",
@@ -393,12 +376,33 @@
             },
             {
               "_index": "cafe-payments",
-              "_id": "5100e47b-d250-4584-b455-aa9fae3a42ec",
-              "_score": 3.1477737,
+              "_id": "7c634635-95bb-43bf-8c85-ad724d8eebf7",
+              "_score": 2.949997,
               "_source": {
-                "payment_id": "5100e47b-d250-4584-b455-aa9fae3a42ec",
-                "timestamp": "2026-12-29T07:00:23.042Z",
-                "register_id": "KASA-03",
+                "payment_id": "7c634635-95bb-43bf-8c85-ad724d8eebf7",
+                "timestamp": "2026-12-14T06:49:48.114Z",
+                "register_id": "KASA-01",
+                "product_name": "Türk Kahvesi",
+                "category": "Kahve",
+                "quantity": 1,
+                "unit_price": 75.0,
+                "discount_amount": 0.0,
+                "total_amount": 75.0,
+                "currency": "TRY",
+                "payment_method": "card",
+                "status": "successful",
+                "quality_status": "CLEAN",
+                "repairs": []
+              }
+            },
+            {
+              "_index": "cafe-payments",
+              "_id": "02dac0b5-4235-42d7-af69-8a836bea7a3e",
+              "_score": 2.949997,
+              "_source": {
+                "payment_id": "02dac0b5-4235-42d7-af69-8a836bea7a3e",
+                "timestamp": "2026-11-30T07:58:03.032Z",
+                "register_id": "KASA-01",
                 "product_name": "Türk Kahvesi",
                 "category": "Kahve",
                 "quantity": 3,
@@ -406,7 +410,7 @@
                 "discount_amount": 22.5,
                 "total_amount": 202.5,
                 "currency": "TRY",
-                "payment_method": "cash",
+                "payment_method": "card",
                 "status": "successful",
                 "quality_status": "CLEAN",
                 "repairs": []
@@ -453,7 +457,7 @@
         }
       },
       "response": {
-        "took": 3,
+        "took": 23,
         "timed_out": false,
         "_shards": {
           "total": 1,
@@ -463,67 +467,25 @@
         },
         "hits": {
           "total": {
-            "value": 201,
-            "relation": "eq"
+            "value": 10000,
+            "relation": "gte"
           },
           "max_score": 0.0,
           "hits": [
             {
               "_index": "cafe-payments",
-              "_id": "77cd92cb-1d8d-4d18-857d-033146b7c47e",
+              "_id": "7e3148dc-53ac-4a22-bf44-13226e4fcbe6",
               "_score": 0.0,
               "_source": {
-                "payment_id": "77cd92cb-1d8d-4d18-857d-033146b7c47e",
-                "timestamp": "2026-12-29T06:58:20.025Z",
-                "register_id": "KASA-03",
-                "product_name": "Türk Kahvesi",
-                "category": "Kahve",
-                "quantity": 4,
-                "unit_price": 75.0,
-                "discount_amount": 15.0,
-                "total_amount": 285.0,
-                "currency": "TRY",
-                "payment_method": "card",
-                "status": "successful",
-                "quality_status": "CLEAN",
-                "repairs": []
-              }
-            },
-            {
-              "_index": "cafe-payments",
-              "_id": "84380621-9664-448f-9b02-09feb125619c",
-              "_score": 0.0,
-              "_source": {
-                "payment_id": "84380621-9664-448f-9b02-09feb125619c",
-                "timestamp": "2026-12-29T06:58:23.069Z",
-                "register_id": "KASA-03",
-                "product_name": "Limonata",
-                "category": "Soğuk İçecek",
-                "quantity": 2,
-                "unit_price": 89.9,
-                "discount_amount": 17.98,
-                "total_amount": 161.82,
-                "currency": "TRY",
-                "payment_method": "card",
-                "status": "successful",
-                "quality_status": "CLEAN",
-                "repairs": []
-              }
-            },
-            {
-              "_index": "cafe-payments",
-              "_id": "da565f86-0b68-4c92-b69f-c0f2a0da0b40",
-              "_score": 0.0,
-              "_source": {
-                "payment_id": "da565f86-0b68-4c92-b69f-c0f2a0da0b40",
-                "timestamp": "2026-12-29T06:58:27.109Z",
+                "payment_id": "7e3148dc-53ac-4a22-bf44-13226e4fcbe6",
+                "timestamp": "2026-12-13T11:04:29.954Z",
                 "register_id": "KASA-01",
                 "product_name": "Americano",
                 "category": "Kahve",
                 "quantity": 3,
                 "unit_price": 90.0,
-                "discount_amount": 0.0,
-                "total_amount": 270.0,
+                "discount_amount": 27.0,
+                "total_amount": 243.0,
                 "currency": "TRY",
                 "payment_method": "card",
                 "status": "successful",
@@ -533,32 +495,11 @@
             },
             {
               "_index": "cafe-payments",
-              "_id": "73837ea1-1453-4edd-8bf2-f384949a90bd",
+              "_id": "a41033dc-df0f-4757-9148-465ee3befa6b",
               "_score": 0.0,
               "_source": {
-                "payment_id": "73837ea1-1453-4edd-8bf2-f384949a90bd",
-                "timestamp": "2026-12-29T06:58:38.189Z",
-                "register_id": "KASA-03",
-                "product_name": "Americano",
-                "category": "Kahve",
-                "quantity": 3,
-                "unit_price": 90.0,
-                "discount_amount": 0.0,
-                "total_amount": 270.0,
-                "currency": "TRY",
-                "payment_method": "card",
-                "status": "successful",
-                "quality_status": "CLEAN",
-                "repairs": []
-              }
-            },
-            {
-              "_index": "cafe-payments",
-              "_id": "2e09dd46-4da1-4903-8209-305ff6051823",
-              "_score": 0.0,
-              "_source": {
-                "payment_id": "2e09dd46-4da1-4903-8209-305ff6051823",
-                "timestamp": "2026-12-29T06:58:40.211Z",
+                "payment_id": "a41033dc-df0f-4757-9148-465ee3befa6b",
+                "timestamp": "2026-12-21T08:06:41.726Z",
                 "register_id": "KASA-01",
                 "product_name": "Latte",
                 "category": "Kahve",
@@ -566,6 +507,71 @@
                 "unit_price": 110.0,
                 "discount_amount": 0.0,
                 "total_amount": 220.0,
+                "currency": "TRY",
+                "payment_method": "card",
+                "status": "successful",
+                "quality_status": "CLEAN",
+                "repairs": []
+              }
+            },
+            {
+              "_index": "cafe-payments",
+              "_id": "45bf275d-dfe8-4cb8-b54e-1cc58ac02c7b",
+              "_score": 0.0,
+              "_source": {
+                "payment_id": "45bf275d-dfe8-4cb8-b54e-1cc58ac02c7b",
+                "timestamp": "2026-11-30T10:23:04.095Z",
+                "register_id": "KASA-02",
+                "product_name": "Limonata",
+                "category": "Soğuk İçecek",
+                "quantity": 2,
+                "unit_price": 89.9,
+                "discount_amount": 0.0,
+                "total_amount": 179.8,
+                "currency": "TRY",
+                "payment_method": "card",
+                "status": "successful",
+                "quality_status": "REPAIRED",
+                "repairs": [
+                  "total_amount"
+                ]
+              }
+            },
+            {
+              "_index": "cafe-payments",
+              "_id": "6541e5cc-5bea-4e34-b7f5-5ac08738ed15",
+              "_score": 0.0,
+              "_source": {
+                "payment_id": "6541e5cc-5bea-4e34-b7f5-5ac08738ed15",
+                "timestamp": "2026-12-09T09:34:45.678Z",
+                "register_id": "KASA-03",
+                "product_name": "Türk Kahvesi",
+                "category": "Kahve",
+                "quantity": 4,
+                "unit_price": 75.0,
+                "discount_amount": 30.0,
+                "total_amount": 270.0,
+                "currency": "TRY",
+                "payment_method": "card",
+                "status": "successful",
+                "quality_status": "CLEAN",
+                "repairs": []
+              }
+            },
+            {
+              "_index": "cafe-payments",
+              "_id": "7ca74f9e-13dc-45ad-90ab-1cd4b5414895",
+              "_score": 0.0,
+              "_source": {
+                "payment_id": "7ca74f9e-13dc-45ad-90ab-1cd4b5414895",
+                "timestamp": "2026-12-01T07:42:00.447Z",
+                "register_id": "KASA-03",
+                "product_name": "Latte",
+                "category": "Kahve",
+                "quantity": 3,
+                "unit_price": 110.0,
+                "discount_amount": 16.5,
+                "total_amount": 313.5,
                 "currency": "TRY",
                 "payment_method": "card",
                 "status": "successful",
@@ -596,7 +602,7 @@
         }
       },
       "response": {
-        "took": 2,
+        "took": 13,
         "timed_out": false,
         "_shards": {
           "total": 1,
@@ -606,15 +612,15 @@
         },
         "hits": {
           "total": {
-            "value": 985,
-            "relation": "eq"
+            "value": 10000,
+            "relation": "gte"
           },
           "max_score": null,
           "hits": []
         },
         "aggregations": {
           "average_payment": {
-            "value": 225.71292385786802
+            "value": 246.75304986707306
           }
         }
       }
@@ -638,7 +644,7 @@
         }
       },
       "response": {
-        "took": 1,
+        "took": 4,
         "timed_out": false,
         "_shards": {
           "total": 1,
@@ -648,15 +654,15 @@
         },
         "hits": {
           "total": {
-            "value": 985,
-            "relation": "eq"
+            "value": 10000,
+            "relation": "gte"
           },
           "max_score": null,
           "hits": []
         },
         "aggregations": {
           "revenue": {
-            "value": 222327.23
+            "value": 22182852.43
           }
         }
       }
@@ -693,7 +699,7 @@
         }
       },
       "response": {
-        "took": 3,
+        "took": 13,
         "timed_out": false,
         "_shards": {
           "total": 1,
@@ -703,8 +709,8 @@
         },
         "hits": {
           "total": {
-            "value": 985,
-            "relation": "eq"
+            "value": 10000,
+            "relation": "gte"
           },
           "max_score": null,
           "hits": []
@@ -716,42 +722,42 @@
             "buckets": [
               {
                 "key": "Kahve",
-                "doc_count": 404,
+                "doc_count": 39245,
                 "units": {
-                  "value": 1023.0
+                  "value": 97831.0
                 },
                 "revenue": {
-                  "value": 90481.0
+                  "value": 8689670.75
                 }
               },
               {
                 "key": "Tatlı",
-                "doc_count": 284,
+                "doc_count": 33108,
                 "units": {
-                  "value": 675.0
+                  "value": 82944.0
                 },
                 "revenue": {
-                  "value": 87950.75
-                }
-              },
-              {
-                "key": "Soğuk İçecek",
-                "doc_count": 149,
-                "units": {
-                  "value": 352.0
-                },
-                "revenue": {
-                  "value": 30983.98
+                  "value": 10862097.75
                 }
               },
               {
                 "key": "Çay",
-                "doc_count": 148,
+                "doc_count": 8870,
                 "units": {
-                  "value": 381.0
+                  "value": 22215.0
                 },
                 "revenue": {
-                  "value": 12911.5
+                  "value": 754699.75
+                }
+              },
+              {
+                "key": "Soğuk İçecek",
+                "doc_count": 8676,
+                "units": {
+                  "value": 21502.0
+                },
+                "revenue": {
+                  "value": 1876384.18
                 }
               }
             ]
@@ -779,7 +785,7 @@
         }
       },
       "response": {
-        "took": 2,
+        "took": 6,
         "timed_out": false,
         "_shards": {
           "total": 1,
@@ -789,8 +795,8 @@
         },
         "hits": {
           "total": {
-            "value": 985,
-            "relation": "eq"
+            "value": 10000,
+            "relation": "gte"
           },
           "max_score": null,
           "hits": []
@@ -802,11 +808,11 @@
             "buckets": [
               {
                 "key": "card",
-                "doc_count": 494
+                "doc_count": 45072
               },
               {
                 "key": "cash",
-                "doc_count": 491
+                "doc_count": 44827
               }
             ]
           }
@@ -815,12 +821,26 @@
     },
     {
       "id": "Q09",
-      "title": "Dakikalık ciro — date_histogram",
+      "title": "Son 15 dakikadaki dakikalık ciro — date_histogram",
       "body": {
         "size": 0,
         "query": {
-          "term": {
-            "status": "successful"
+          "bool": {
+            "filter": [
+              {
+                "term": {
+                  "status": "successful"
+                }
+              },
+              {
+                "range": {
+                  "timestamp": {
+                    "gte": "now-15m",
+                    "lte": "now"
+                  }
+                }
+              }
+            ]
           }
         },
         "aggs": {
@@ -841,7 +861,7 @@
         }
       },
       "response": {
-        "took": 3,
+        "took": 37,
         "timed_out": false,
         "_shards": {
           "total": 1,
@@ -851,7 +871,7 @@
         },
         "hits": {
           "total": {
-            "value": 985,
+            "value": 126,
             "relation": "eq"
           },
           "max_score": null,
@@ -861,171 +881,107 @@
           "per_minute": {
             "buckets": [
               {
-                "key_as_string": "2026-12-29T06:54:00.000Z",
-                "key": 1798527240000,
+                "key_as_string": "2026-12-29T12:03:00.000Z",
+                "key": 1798545780000,
+                "doc_count": 38,
+                "revenue": {
+                  "value": 8929.4
+                }
+              },
+              {
+                "key_as_string": "2026-12-29T12:04:00.000Z",
+                "key": 1798545840000,
+                "doc_count": 48,
+                "revenue": {
+                  "value": 11842.73
+                }
+              },
+              {
+                "key_as_string": "2026-12-29T12:05:00.000Z",
+                "key": 1798545900000,
+                "doc_count": 0,
+                "revenue": {
+                  "value": 0.0
+                }
+              },
+              {
+                "key_as_string": "2026-12-29T12:06:00.000Z",
+                "key": 1798545960000,
+                "doc_count": 0,
+                "revenue": {
+                  "value": 0.0
+                }
+              },
+              {
+                "key_as_string": "2026-12-29T12:07:00.000Z",
+                "key": 1798546020000,
+                "doc_count": 0,
+                "revenue": {
+                  "value": 0.0
+                }
+              },
+              {
+                "key_as_string": "2026-12-29T12:08:00.000Z",
+                "key": 1798546080000,
+                "doc_count": 0,
+                "revenue": {
+                  "value": 0.0
+                }
+              },
+              {
+                "key_as_string": "2026-12-29T12:09:00.000Z",
+                "key": 1798546140000,
+                "doc_count": 0,
+                "revenue": {
+                  "value": 0.0
+                }
+              },
+              {
+                "key_as_string": "2026-12-29T12:10:00.000Z",
+                "key": 1798546200000,
+                "doc_count": 0,
+                "revenue": {
+                  "value": 0.0
+                }
+              },
+              {
+                "key_as_string": "2026-12-29T12:11:00.000Z",
+                "key": 1798546260000,
+                "doc_count": 0,
+                "revenue": {
+                  "value": 0.0
+                }
+              },
+              {
+                "key_as_string": "2026-12-29T12:12:00.000Z",
+                "key": 1798546320000,
+                "doc_count": 21,
+                "revenue": {
+                  "value": 4081.37
+                }
+              },
+              {
+                "key_as_string": "2026-12-29T12:13:00.000Z",
+                "key": 1798546380000,
+                "doc_count": 14,
+                "revenue": {
+                  "value": 3562.0
+                }
+              },
+              {
+                "key_as_string": "2026-12-29T12:14:00.000Z",
+                "key": 1798546440000,
+                "doc_count": 0,
+                "revenue": {
+                  "value": 0.0
+                }
+              },
+              {
+                "key_as_string": "2026-12-29T12:15:00.000Z",
+                "key": 1798546500000,
                 "doc_count": 5,
                 "revenue": {
-                  "value": 1259.5
-                }
-              },
-              {
-                "key_as_string": "2026-12-29T06:55:00.000Z",
-                "key": 1798527300000,
-                "doc_count": 0,
-                "revenue": {
-                  "value": 0.0
-                }
-              },
-              {
-                "key_as_string": "2026-12-29T06:56:00.000Z",
-                "key": 1798527360000,
-                "doc_count": 0,
-                "revenue": {
-                  "value": 0.0
-                }
-              },
-              {
-                "key_as_string": "2026-12-29T06:57:00.000Z",
-                "key": 1798527420000,
-                "doc_count": 0,
-                "revenue": {
-                  "value": 0.0
-                }
-              },
-              {
-                "key_as_string": "2026-12-29T06:58:00.000Z",
-                "key": 1798527480000,
-                "doc_count": 43,
-                "revenue": {
-                  "value": 9470.68
-                }
-              },
-              {
-                "key_as_string": "2026-12-29T06:59:00.000Z",
-                "key": 1798527540000,
-                "doc_count": 58,
-                "revenue": {
-                  "value": 11953.61
-                }
-              },
-              {
-                "key_as_string": "2026-12-29T07:00:00.000Z",
-                "key": 1798527600000,
-                "doc_count": 51,
-                "revenue": {
-                  "value": 13213.72
-                }
-              },
-              {
-                "key_as_string": "2026-12-29T07:01:00.000Z",
-                "key": 1798527660000,
-                "doc_count": 53,
-                "revenue": {
-                  "value": 11133.36
-                }
-              },
-              {
-                "key_as_string": "2026-12-29T07:02:00.000Z",
-                "key": 1798527720000,
-                "doc_count": 57,
-                "revenue": {
-                  "value": 12200.48
-                }
-              },
-              {
-                "key_as_string": "2026-12-29T07:03:00.000Z",
-                "key": 1798527780000,
-                "doc_count": 56,
-                "revenue": {
-                  "value": 13090.28
-                }
-              },
-              {
-                "key_as_string": "2026-12-29T07:04:00.000Z",
-                "key": 1798527840000,
-                "doc_count": 52,
-                "revenue": {
-                  "value": 12112.52
-                }
-              },
-              {
-                "key_as_string": "2026-12-29T07:05:00.000Z",
-                "key": 1798527900000,
-                "doc_count": 28,
-                "revenue": {
-                  "value": 6174.01
-                }
-              },
-              {
-                "key_as_string": "2026-12-29T07:06:00.000Z",
-                "key": 1798527960000,
-                "doc_count": 0,
-                "revenue": {
-                  "value": 0.0
-                }
-              },
-              {
-                "key_as_string": "2026-12-29T07:07:00.000Z",
-                "key": 1798528020000,
-                "doc_count": 5,
-                "revenue": {
-                  "value": 817.5
-                }
-              },
-              {
-                "key_as_string": "2026-12-29T07:08:00.000Z",
-                "key": 1798528080000,
-                "doc_count": 28,
-                "revenue": {
-                  "value": 7030.1
-                }
-              },
-              {
-                "key_as_string": "2026-12-29T07:09:00.000Z",
-                "key": 1798528140000,
-                "doc_count": 94,
-                "revenue": {
-                  "value": 22140.06
-                }
-              },
-              {
-                "key_as_string": "2026-12-29T07:10:00.000Z",
-                "key": 1798528200000,
-                "doc_count": 103,
-                "revenue": {
-                  "value": 23035.23
-                }
-              },
-              {
-                "key_as_string": "2026-12-29T07:11:00.000Z",
-                "key": 1798528260000,
-                "doc_count": 65,
-                "revenue": {
-                  "value": 14200.96
-                }
-              },
-              {
-                "key_as_string": "2026-12-29T07:12:00.000Z",
-                "key": 1798528320000,
-                "doc_count": 0,
-                "revenue": {
-                  "value": 0.0
-                }
-              },
-              {
-                "key_as_string": "2026-12-29T07:13:00.000Z",
-                "key": 1798528380000,
-                "doc_count": 158,
-                "revenue": {
-                  "value": 34868.11
-                }
-              },
-              {
-                "key_as_string": "2026-12-29T07:14:00.000Z",
-                "key": 1798528440000,
-                "doc_count": 129,
-                "revenue": {
-                  "value": 29627.11
+                  "value": 1034.5
                 }
               }
             ]
@@ -1052,7 +1008,7 @@
         }
       },
       "response": {
-        "took": 3,
+        "took": 14,
         "timed_out": false,
         "_shards": {
           "total": 1,
@@ -1062,19 +1018,19 @@
         },
         "hits": {
           "total": {
-            "value": 985,
-            "relation": "eq"
+            "value": 10000,
+            "relation": "gte"
           },
           "max_score": null,
           "hits": []
         },
         "aggregations": {
           "payment_stats": {
-            "count": 985,
+            "count": 89899,
             "min": 31.5,
             "max": 580.0,
-            "avg": 225.71292385786802,
-            "sum": 222327.23
+            "avg": 246.75304986707306,
+            "sum": 22182852.43
           }
         }
       }
@@ -1096,7 +1052,7 @@
         ]
       },
       "response": {
-        "took": 2,
+        "took": 8,
         "timed_out": false,
         "_shards": {
           "total": 1,
@@ -1106,25 +1062,25 @@
         },
         "hits": {
           "total": {
-            "value": 177,
+            "value": 8191,
             "relation": "eq"
           },
           "max_score": null,
           "hits": [
             {
               "_index": "cafe-payments",
-              "_id": "52ce39c1-7dd2-42ac-b8a1-e2e6a393e547",
+              "_id": "2e7fd421-0df0-4e38-9c58-c545d2f48807",
               "_score": null,
               "_source": {
-                "payment_id": "52ce39c1-7dd2-42ac-b8a1-e2e6a393e547",
-                "timestamp": "2026-12-29T07:14:40.087Z",
-                "register_id": "KASA-02",
-                "product_name": "Brownie",
-                "category": "Tatlı",
-                "quantity": 1,
-                "unit_price": 125.0,
-                "discount_amount": 12.5,
-                "total_amount": 112.5,
+                "payment_id": "2e7fd421-0df0-4e38-9c58-c545d2f48807",
+                "timestamp": "2026-12-29T12:15:44.267Z",
+                "register_id": "KASA-01",
+                "product_name": "Limonata",
+                "category": "Soğuk İçecek",
+                "quantity": 2,
+                "unit_price": 89.9,
+                "discount_amount": 0.0,
+                "total_amount": 179.8,
                 "currency": "TRY",
                 "payment_method": "cash",
                 "status": "successful",
@@ -1134,25 +1090,25 @@
                 ]
               },
               "sort": [
-                1798528480087
+                1798546544267
               ]
             },
             {
               "_index": "cafe-payments",
-              "_id": "bfded10b-a729-4fbf-ac40-42913f519157",
+              "_id": "0120f592-4e61-4e2a-8d39-3168b529df31",
               "_score": null,
               "_source": {
-                "payment_id": "bfded10b-a729-4fbf-ac40-42913f519157",
-                "timestamp": "2026-12-29T07:14:40.083Z",
+                "payment_id": "0120f592-4e61-4e2a-8d39-3168b529df31",
+                "timestamp": "2026-12-29T12:15:44.262Z",
                 "register_id": "KASA-02",
-                "product_name": "Brownie",
-                "category": "Tatlı",
-                "quantity": 2,
-                "unit_price": 125.0,
-                "discount_amount": 25.0,
-                "total_amount": 225.0,
+                "product_name": "Latte",
+                "category": "Kahve",
+                "quantity": 4,
+                "unit_price": 110.0,
+                "discount_amount": 0.0,
+                "total_amount": 440.0,
                 "currency": "TRY",
-                "payment_method": "card",
+                "payment_method": "cash",
                 "status": "successful",
                 "quality_status": "REPAIRED",
                 "repairs": [
@@ -1162,23 +1118,23 @@
                 ]
               },
               "sort": [
-                1798528480083
+                1798546544262
               ]
             },
             {
               "_index": "cafe-payments",
-              "_id": "6621db69-db3a-44fa-bb95-35bcce6b0251",
+              "_id": "89fa6654-cd72-4458-8c14-2ee2677f542b",
               "_score": null,
               "_source": {
-                "payment_id": "6621db69-db3a-44fa-bb95-35bcce6b0251",
-                "timestamp": "2026-12-29T07:14:40.080Z",
-                "register_id": "KASA-02",
-                "product_name": "Cheesecake",
-                "category": "Tatlı",
-                "quantity": 2,
-                "unit_price": 145.0,
-                "discount_amount": 29.0,
-                "total_amount": 261.0,
+                "payment_id": "89fa6654-cd72-4458-8c14-2ee2677f542b",
+                "timestamp": "2026-12-29T12:15:44.257Z",
+                "register_id": "KASA-01",
+                "product_name": "Türk Kahvesi",
+                "category": "Kahve",
+                "quantity": 1,
+                "unit_price": 75.0,
+                "discount_amount": 0.0,
+                "total_amount": 75.0,
                 "currency": "TRY",
                 "payment_method": "card",
                 "status": "successful",
@@ -1188,23 +1144,23 @@
                 ]
               },
               "sort": [
-                1798528480080
+                1798546544257
               ]
             },
             {
               "_index": "cafe-payments",
-              "_id": "08899434-a075-4f90-bd60-99d7e9f95035",
+              "_id": "edacb779-ec04-437a-b264-5283fc2923bb",
               "_score": null,
               "_source": {
-                "payment_id": "08899434-a075-4f90-bd60-99d7e9f95035",
-                "timestamp": "2026-12-29T07:14:40.075Z",
+                "payment_id": "edacb779-ec04-437a-b264-5283fc2923bb",
+                "timestamp": "2026-12-29T12:15:44.253Z",
                 "register_id": "KASA-01",
-                "product_name": "Brownie",
-                "category": "Tatlı",
-                "quantity": 4,
-                "unit_price": 125.0,
-                "discount_amount": 25.0,
-                "total_amount": 475.0,
+                "product_name": "Çay",
+                "category": "Çay",
+                "quantity": 2,
+                "unit_price": 35.0,
+                "discount_amount": 0.0,
+                "total_amount": 70.0,
                 "currency": "TRY",
                 "payment_method": "cash",
                 "status": "successful",
@@ -1214,25 +1170,25 @@
                 ]
               },
               "sort": [
-                1798528480075
+                1798546544253
               ]
             },
             {
               "_index": "cafe-payments",
-              "_id": "4b3650d6-4a98-49b1-a2ce-f05280d99980",
+              "_id": "c648c564-7370-41ab-85b3-2e711abfb38f",
               "_score": null,
               "_source": {
-                "payment_id": "4b3650d6-4a98-49b1-a2ce-f05280d99980",
-                "timestamp": "2026-12-29T07:14:37.755Z",
-                "register_id": "KASA-02",
-                "product_name": "Brownie",
+                "payment_id": "c648c564-7370-41ab-85b3-2e711abfb38f",
+                "timestamp": "2026-12-29T12:13:05.492Z",
+                "register_id": "KASA-03",
+                "product_name": "Cheesecake",
                 "category": "Tatlı",
-                "quantity": 1,
-                "unit_price": 125.0,
+                "quantity": 2,
+                "unit_price": 145.0,
                 "discount_amount": 0.0,
-                "total_amount": 125.0,
+                "total_amount": 290.0,
                 "currency": "TRY",
-                "payment_method": "cash",
+                "payment_method": "card",
                 "status": "successful",
                 "quality_status": "REPAIRED",
                 "repairs": [
@@ -1240,7 +1196,7 @@
                 ]
               },
               "sort": [
-                1798528477755
+                1798546385492
               ]
             }
           ]
@@ -1262,7 +1218,7 @@
         }
       },
       "response": {
-        "took": 3,
+        "took": 8,
         "timed_out": false,
         "_shards": {
           "total": 1,
@@ -1272,8 +1228,8 @@
         },
         "hits": {
           "total": {
-            "value": 1075,
-            "relation": "eq"
+            "value": 10000,
+            "relation": "gte"
           },
           "max_score": null,
           "hits": []
@@ -1285,15 +1241,15 @@
             "buckets": [
               {
                 "key": "successful",
-                "doc_count": 985
+                "doc_count": 89899
               },
               {
                 "key": "failed",
-                "doc_count": 52
+                "doc_count": 4850
               },
               {
                 "key": "cancelled",
-                "doc_count": 38
+                "doc_count": 2930
               }
             ]
           }

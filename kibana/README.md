@@ -69,8 +69,16 @@ Canlı demoyu ayrı terminalde başlatın:
 
 ## Dışa aktarım ve yeniden kurulum
 
+### Geçmiş veri görünümü
+
+[Kafe 30 Günlük Ödeme Analizi](http://localhost:5601/app/dashboards#/view/cafe-history-dashboard)
+son tamamlanmış 30 günü gösterir. Ciro grafiği uzun dönem için saatlik bucket
+kullanır; diğer 7 panel canlı dashboard ile paylaşılır. Otomatik yenileme kapalıdır.
+Geçmiş veriler simülasyondur. Yeni güne geçildiğinde göreli tarih aralığı ilerler;
+yükleme raporundaki sabit tarihleri seçerek aynı veri kümesini tekrar inceleyebilirsiniz.
+
 `saved-objects.ndjson`, kurulum sonrasında Kibana export API'sinden alınır;
-dashboard, 8 grafik, Discover görünümü ve 2 Data View içerir. Aynı Kibana 8.19.27
+2 dashboard, toplam 9 farklı grafik, Discover görünümü ve 2 Data View içerir. Aynı Kibana 8.19.27
 sürümünde Stack Management → Saved Objects → Import ile taşınabilir.
 İndeks verileri dışa aktarımın içinde değildir; yeni ortamda producer/consumer'ı
 da çalıştırın. Kurulum betiğini tekrar çalıştırmak, bu projeye ait nesneleri

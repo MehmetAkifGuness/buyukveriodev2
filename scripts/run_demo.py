@@ -13,12 +13,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--duration", type=float, default=0, help="Saniye; 0: Ctrl+C'ye kadar çalış")
-    parser.add_argument("--interval", type=float, default=1)
+    parser.add_argument("--interval", type=float, default=0.2)
     parser.add_argument("--fault-rate", type=float, default=0.25)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if not math.isfinite(args.duration) or args.duration < 0:
         parser.error("--duration negatif veya sonsuz olamaz")
     if not math.isfinite(args.interval) or args.interval <= 0:

@@ -1,10 +1,12 @@
 """Kibana 8.19 için Data View referanslı Vega grafik ve dashboard tanımları."""
 
 import json
+from copy import deepcopy
 
 
 DATA_VIEW_ID = "cafe-payments-view"
 DASHBOARD_ID = "cafe-live-dashboard"
+HISTORY_DASHBOARD_ID = "cafe-history-dashboard"
 SEARCH_ID = "cafe-payments-discover"
 
 
@@ -58,17 +60,17 @@ def terms_chart(field, successful=False, pie=False, units=False):
                      "tooltip": tooltip})
     return spec(data(aggs, path), {"type": "bar", "color": "#1768ac"},
                 {"y": {"field": "key", "type": "nominal", "title": None, "sort": "-x"},
-                 "x": {"field": value, "type": "quantitative", "title": "Adet"},
+                 "x": {"field": value, "type": "quantitative", "title": "Adet", "axis": {"tickCount": 5}},
                  "tooltip": tooltip})
 
 
-def revenue_over_time():
+def revenue_over_time(interval="1m"):
     aggs = {"successful": {"filter": {"term": {"status": "successful"}}, "aggs": {
-        "rows": {"date_histogram": {"field": "timestamp", "fixed_interval": "1m", "min_doc_count": 0},
+        "rows": {"date_histogram": {"field": "timestamp", "fixed_interval": interval, "min_doc_count": 0},
                  "aggs": {"revenue": {"sum": {"field": "total_amount"}}}}}}}
     return spec(data(aggs, "aggregations.successful.rows.buckets"),
                 {"type": "line", "point": True, "color": "#1768ac"},
-                {"x": {"field": "key", "type": "temporal", "title": "Zaman"},
+                {"x": {"field": "key", "type": "temporal", "title": "Zaman", "axis": {"tickCount": 8}},
                  "y": {"field": "revenue.value", "type": "quantitative", "title": "Ciro (TL)"},
                  "tooltip": [{"field": "key", "type": "temporal", "title": "Zaman"},
                              {"field": "revenue.value", "type": "quantitative", "title": "Ciro (TL)", "format": ".2f"}]})
@@ -114,4 +116,18 @@ def objects():
         "refreshInterval": {"pause": False, "value": 5000},
         "kibanaSavedObjectMeta": {"searchSourceJSON": json.dumps({"query": {"query": "", "language": "kuery"}, "filter": []})}},
         "references": references})
-    return result
+    history_chart = deepcopy(next(obj for obj in result if obj["id"] == "cafe-timeline"))
+    history_chart["id"] = "cafe-history-timeline"
+    history_chart["attributes"]["title"] = "Saatlik ciro (30 gün)"
+    state = json.loads(history_chart["attributes"]["visState"])
+    state.update(title="Saatlik ciro (30 gün)", params={"spec": json.dumps(revenue_over_time("1h"), ensure_ascii=False)})
+    history_chart["attributes"]["visState"] = json.dumps(state, ensure_ascii=False)
+    history = deepcopy(result[-1])
+    history["id"] = HISTORY_DASHBOARD_ID
+    history["attributes"].update(title="Kafe 30 Günlük Ödeme Analizi",
+        description="Son tamamlanmış 30 günün simülasyon verileri; saatlik ciro.",
+        timeFrom="now-30d/d", timeTo="now-1d/d", refreshInterval={"pause": True, "value": 0})
+    for reference in history["references"]:
+        if reference["id"] == "cafe-timeline":
+            reference["id"] = history_chart["id"]
+    return [*result, history_chart, history]

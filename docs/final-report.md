@@ -113,6 +113,23 @@ uyar. Reddedilen kayıtlar geçerli işlem sayısının ve kalite grafiğinin d�
 Tekrarlanabilir kurulum ve demo komutları kök README'dedir. Tek komutla canlı akış:
 `python -m scripts.run_demo`. Süreç çıktıları `logs/` altında tutulur.
 
+## Büyük veri kümesi
+
+`scripts.load_history`, 100.000 geçmiş ödeme girişimini son tamamlanmış 30 güne
+dağıtarak gerçek Kafka → Consumer → Elasticsearch hattından yükler. Sabah kahve,
+öğleden sonra tatlı ve yoğun saat/hafta sonu ağırlıkları simülasyona eklenmiştir.
+%12 hata oranında tamamlanan yüklemede 88.041 CLEAN, 7.955 REPAIRED ve 4.004
+REJECTED kayıt oluşmuştur. Yüklemenin 100.000 Kafka onayı, consumer commit'i ve
+Elasticsearch belge kimliği ayrı ayrı doğrulanmıştır. Rapor `docs/historical-load.json` içindedir.
+
+Consumer bulk indeksleme yapar; batch'in tamamı başarılı olduktan sonra offset'leri
+ilerletir. Uzun dönem dashboard'u 30 günü saatlik ciroyla; canlı dashboard son
+15 dakikayı dakikalık ciroyla gösterir. Q09 son 15 dakikayla sınırlandırılmıştır.
+Tarihler geriye alınmış simülasyon verileridir, gerçek tarihsel satış kaydı değildir.
+Kayıtlar Docker volume'larında saklanır; Git deposunda yükleme raporu ve üretim kodu vardır.
+
+![30 günlük geçmiş ödeme analizi](screenshots/history-dashboard.png)
+
 ## Kapsam ve sınırlamalar
 
 Bu çalışma yerel eğitim ortamıdır: servisler localhost'a bağlıdır, kimlik doğrulama
