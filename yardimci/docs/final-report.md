@@ -57,9 +57,9 @@ arasında atomik bir exactly-once işlem iddiası yoktur.
 
 ## Elasticsearch Query DSL
 
-`es/queries.json` içindeki 12 sorgu `python -m scripts.run_queries` ile çalıştırılır.
-Gerçek yanıtlar zaman bilgisiyle `docs/query-results.json` dosyasındadır.
-`es/queries.http`, Kibana Dev Tools üzerinden aynı sorguların çalıştırılmasını sağlar.
+`yardimci/es/queries.json` içindeki 12 sorgu `python -m yardimci.scripts.run_queries` ile çalıştırılır.
+Gerçek yanıtlar zaman bilgisiyle `yardimci/docs/query-results.json` dosyasındadır.
+`yardimci/es/queries.http`, Kibana Dev Tools üzerinden aynı sorguların çalıştırılmasını sağlar.
 
 | Sorgu | İncelenen bilgi | Tür |
 | --- | --- | --- |
@@ -81,7 +81,7 @@ ciroya ve satılan ürün adedine dahil edilmez. Birim ve tüm tutarlar TL cinsi
 
 ## Kibana
 
-`python -m kibana.setup_kibana`, iki Data View ve kayıtlı bir Discover görünümü
+`python -m yardimci.kibana.setup_kibana`, iki Data View ve kayıtlı bir Discover görünümü
 oluşturur. Zaman alanı `timestamp`'tir. Discover üzerinden ham/düzeltilmiş alanlar,
 kalite durumu ve reddetme nedenleri incelenir.
 
@@ -101,29 +101,30 @@ uyar. Reddedilen kayıtlar geçerli işlem sayısının ve kalite grafiğinin d�
 
 - Birim testleri: üretici tutarları, yarım kuruş yuvarlama, hata düzeltme, reddetme,
   geçersiz JSON, offset sırası, yazım hatasında commit etmeme ve mükerrer yazım.
-- `python -m scripts.verify_pipeline`: gerçek Kafka ve Elasticsearch üzerinde
+- `python -m yardimci.scripts.verify_pipeline`: gerçek Kafka ve Elasticsearch üzerinde
   9 kontrollü senaryo; 3 CLEAN, 4 REPAIRED, 2 reddedilen kayıt ve idempotent yeniden yazım.
-- Ham ve indekslenmiş örnekler: `docs/validation-examples.json`.
-- 12 sorgunun gerçek sonuçları: `docs/query-results.json`.
-- Kibana tarafından üretilen dışa aktarım: `kibana/saved-objects.ndjson`.
-- Producer ve consumer birlikte çalışırken alınmış ekran görüntüleri: `docs/screenshots/`.
-- Tarayıcı doğrulaması: `docs/browser-verification.json`; 8 panelin çizilmesi,
+- Ham ve indekslenmiş örnekler: `yardimci/docs/validation-examples.json`.
+- 12 sorgunun gerçek sonuçları: `yardimci/docs/query-results.json`.
+- Kibana tarafından üretilen dışa aktarım: `yardimci/kibana/saved-objects.ndjson`.
+- Producer ve consumer birlikte çalışırken alınmış ekran görüntüleri: `yardimci/docs/screenshots/`.
+- Tarayıcı doğrulaması: `yardimci/docs/browser-verification.json`; 8 panelin çizilmesi,
   otomatik yenileme sırasında belge sayısının artması ve ekranın değişmesi kontrol edilir.
 
 Tekrarlanabilir kurulum ve demo komutları kök README'dedir. Tek komutla canlı akış:
-`python -m scripts.run_demo`. Süreç çıktıları `logs/` altında tutulur.
+`python -m yardimci.scripts.run_demo`. Süreç çıktıları `logs/` altında tutulur.
 
 ## Büyük veri kümesi
 
-`scripts.load_history`, 100.000 geçmiş ödeme girişimini son tamamlanmış 30 güne
+`yardimci.scripts.load_history`, 100.000 geçmiş ödeme girişimini son tamamlanmış 30 güne
 dağıtarak gerçek Kafka → Consumer → Elasticsearch hattından yükler. Sabah kahve,
 öğleden sonra tatlı ve yoğun saat/hafta sonu ağırlıkları simülasyona eklenmiştir.
 %12 hata oranında tamamlanan yüklemede 88.041 CLEAN, 7.955 REPAIRED ve 4.004
 REJECTED kayıt oluşmuştur. Yüklemenin 100.000 Kafka onayı, consumer commit'i ve
-Elasticsearch belge kimliği ayrı ayrı doğrulanmıştır. Rapor `docs/historical-load.json` içindedir.
+Elasticsearch belge kimliği ayrı ayrı doğrulanmıştır. Rapor `yardimci/docs/historical-load.json` içindedir.
 
-Consumer bulk indeksleme yapar; batch'in tamamı başarılı olduktan sonra offset'leri
-ilerletir. Uzun dönem dashboard'u 30 günü saatlik ciroyla; canlı dashboard son
+Canlı consumer her kaydı `index()` ile yazar, yazım başarılı olunca offset'i
+ilerletir. Geçmiş yüklemede açıkça seçilen toplu işleme, batch'in tamamı başarılı
+olduktan sonra offset'leri ilerletir. Uzun dönem dashboard'u 30 günü saatlik ciroyla; canlı dashboard son
 15 dakikayı dakikalık ciroyla gösterir. Q09 son 15 dakikayla sınırlandırılmıştır.
 Tarihler geriye alınmış simülasyon verileridir, gerçek tarihsel satış kaydı değildir.
 Kayıtlar Docker volume'larında saklanır; Git deposunda yükleme raporu ve üretim kodu vardır.

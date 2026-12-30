@@ -4,7 +4,7 @@ from decimal import Decimal
 from unittest.mock import patch
 from uuid import UUID
 
-from producer.payment_generator import generate_payment
+from producer import generate_payment
 
 
 class PaymentGeneratorTests(unittest.TestCase):
@@ -35,8 +35,8 @@ class PaymentGeneratorTests(unittest.TestCase):
             for amount in (price, discount, total):
                 self.assertEqual(amount, amount.quantize(Decimal("0.01")))
 
-    @patch("producer.payment_generator.random.randint", return_value=1)
-    @patch("producer.payment_generator.random.choice")
+    @patch("producer.random.randint", return_value=1)
+    @patch("producer.random.choice")
     def test_half_kurus_discount_rounds_up(self, choice, randint):
         choice.side_effect = [("Limonata", "Soğuk İçecek", 8990), 5, "cash"]
         payment = generate_payment()

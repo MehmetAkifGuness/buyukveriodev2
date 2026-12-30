@@ -3,7 +3,7 @@
 Önce kök README'deki altyapı ve consumer doğrulamasını çalıştırın, ardından:
 
 ```powershell
-.\.venv\Scripts\python.exe -m kibana.setup_kibana
+.\.venv\Scripts\python.exe -m yardimci.kibana.setup_kibana
 ```
 
 ## Data View
@@ -64,7 +64,7 @@ Ham fiyatlar TL cinsindedir, ciro ve ortalama panelleri TL olarak adlandırılm�
 Canlı demoyu ayrı terminalde başlatın:
 
 ```powershell
-.\.venv\Scripts\python.exe -m scripts.run_demo
+.\.venv\Scripts\python.exe -m yardimci.scripts.run_demo
 ```
 
 ## Dışa aktarım ve yeniden kurulum

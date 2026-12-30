@@ -3,11 +3,11 @@ from datetime import datetime, timedelta
 from unittest.mock import Mock, patch
 
 from elasticsearch.helpers import BulkIndexError
-from consumer.payment_consumer import consume_batch
-from producer.historical_payments import generate_history, TURKEY
-from consumer.payment_validation import normalize_payment
-from tests.test_payment_consumer import record
-from producer.payment_generator import generate_payment
+from consumer import consume_batch
+from yardimci.scripts.historical_payments import generate_history, TURKEY
+from consumer import normalize_payment
+from yardimci.tests.test_payment_consumer import record
+from producer import generate_payment
 import json
 
 
@@ -37,7 +37,7 @@ class HistoryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 list(generate_history(**kwargs))
 
-    @patch("consumer.payment_consumer.bulk")
+    @patch("consumer.bulk")
     def test_bulk_partial_failure_never_commits(self, bulk):
         consumer = Mock()
         bulk.side_effect = BulkIndexError("partial failure", [{"index": {"status": 429}}])
@@ -45,7 +45,7 @@ class HistoryTests(unittest.TestCase):
             consume_batch(Mock(), consumer, [record(json.dumps(generate_payment()).encode()), record(b"bad")], "ok", "bad")
         consumer.commit.assert_not_called()
 
-    @patch("consumer.payment_consumer.bulk")
+    @patch("consumer.bulk")
     def test_bulk_commits_each_partition_only_after_all_writes(self, bulk):
         events = []
         bulk.side_effect = lambda *a, **kw: events.append("bulk")
@@ -62,7 +62,7 @@ class HistoryTests(unittest.TestCase):
         offsets = consumer.commit.call_args.args[0]
         self.assertEqual({tp.partition: value.offset for tp, value in offsets.items()}, {1: 9, 2: 13})
 
-    @patch("consumer.payment_consumer.bulk")
+    @patch("consumer.bulk")
     def test_empty_batch_does_not_write_or_commit(self, bulk):
         consumer = Mock()
         self.assertEqual(consume_batch(Mock(), consumer, [], "ok", "bad"), [])

@@ -3,7 +3,7 @@
 import random
 from datetime import datetime, timedelta, timezone
 
-from .payment_generator import MENU, generate_payment
+from producer import MENU, generate_payment
 
 
 TURKEY = timezone(timedelta(hours=3))

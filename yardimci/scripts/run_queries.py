@@ -8,16 +8,16 @@ from pathlib import Path
 from elasticsearch import Elasticsearch
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--es-url", default="http://127.0.0.1:9200")
     parser.add_argument("--index", default="cafe-payments")
-    parser.add_argument("--output", type=Path, default=ROOT / "docs" / "query-results.json")
+    parser.add_argument("--output", type=Path, default=ROOT / "yardimci" / "docs" / "query-results.json")
     args = parser.parse_args()
-    queries = json.loads((ROOT / "es" / "queries.json").read_text(encoding="utf-8"))
+    queries = json.loads((ROOT / "yardimci" / "es" / "queries.json").read_text(encoding="utf-8"))
     client = Elasticsearch(args.es_url, request_timeout=15)
     results, console = [], []
     try:
@@ -36,7 +36,7 @@ def main():
     args.output.write_text(json.dumps({"executed_at": datetime.now(timezone.utc).isoformat(),
                                      "index": args.index, "queries": results},
                                     ensure_ascii=False, indent=2), encoding="utf-8")
-    (ROOT / "es" / "queries.http").write_text("\n\n".join(console) + "\n", encoding="utf-8")
+    (ROOT / "yardimci" / "es" / "queries.http").write_text("\n\n".join(console) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

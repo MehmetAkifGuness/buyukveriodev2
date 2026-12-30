@@ -1,0 +1,439 @@
+{
+  "verified_at": "2026-12-30T05:59:24.520943+00:00",
+  "passed": true,
+  "scenarios": 9,
+  "idempotent_replay": true,
+  "examples": [
+    {
+      "scenario": "clean",
+      "raw": {
+        "payment_id": "1b5a8835-6a3e-4084-a628-c43630db200a",
+        "timestamp": "2026-12-30T05:58:26.318Z",
+        "register_id": "KASA-02",
+        "product_name": "Cheesecake",
+        "category": "Tatlı",
+        "quantity": 2,
+        "unit_price": 145.0,
+        "discount_amount": 0.0,
+        "total_amount": 290.0,
+        "currency": "TRY",
+        "payment_method": "cash",
+        "status": "successful"
+      },
+      "partition": 1,
+      "offset": 88173,
+      "expected": {
+        "payment_id": "1b5a8835-6a3e-4084-a628-c43630db200a",
+        "timestamp": "2026-12-30T05:58:26.318Z",
+        "register_id": "KASA-02",
+        "product_name": "Cheesecake",
+        "category": "Tatlı",
+        "quantity": 2,
+        "unit_price": 145.0,
+        "discount_amount": 0.0,
+        "total_amount": 290.0,
+        "currency": "TRY",
+        "payment_method": "cash",
+        "status": "successful",
+        "quality_status": "CLEAN",
+        "repairs": []
+      },
+      "stored": {
+        "payment_id": "1b5a8835-6a3e-4084-a628-c43630db200a",
+        "timestamp": "2026-12-30T05:58:26.318Z",
+        "register_id": "KASA-02",
+        "product_name": "Cheesecake",
+        "category": "Tatlı",
+        "quantity": 2,
+        "unit_price": 145.0,
+        "discount_amount": 0.0,
+        "total_amount": 290.0,
+        "currency": "TRY",
+        "payment_method": "cash",
+        "status": "successful",
+        "quality_status": "CLEAN",
+        "repairs": []
+      }
+    },
+    {
+      "scenario": "missing_total",
+      "raw": {
+        "payment_id": "87095762-8da2-445b-99b5-d16bf8d0be62",
+        "timestamp": "2026-12-30T05:58:26.442Z",
+        "register_id": "KASA-03",
+        "product_name": "Latte",
+        "category": "Kahve",
+        "quantity": 1,
+        "unit_price": 110.0,
+        "discount_amount": 0.0,
+        "currency": "TRY",
+        "payment_method": "card",
+        "status": "successful"
+      },
+      "partition": 0,
+      "offset": 87772,
+      "expected": {
+        "payment_id": "87095762-8da2-445b-99b5-d16bf8d0be62",
+        "timestamp": "2026-12-30T05:58:26.442Z",
+        "register_id": "KASA-03",
+        "product_name": "Latte",
+        "category": "Kahve",
+        "quantity": 1,
+        "unit_price": 110.0,
+        "discount_amount": 0.0,
+        "total_amount": 110.0,
+        "currency": "TRY",
+        "payment_method": "card",
+        "status": "successful",
+        "quality_status": "REPAIRED",
+        "repairs": [
+          "total_amount"
+        ]
+      },
+      "stored": {
+        "payment_id": "87095762-8da2-445b-99b5-d16bf8d0be62",
+        "timestamp": "2026-12-30T05:58:26.442Z",
+        "register_id": "KASA-03",
+        "product_name": "Latte",
+        "category": "Kahve",
+        "quantity": 1,
+        "unit_price": 110.0,
+        "discount_amount": 0.0,
+        "total_amount": 110.0,
+        "currency": "TRY",
+        "payment_method": "card",
+        "status": "successful",
+        "quality_status": "REPAIRED",
+        "repairs": [
+          "total_amount"
+        ]
+      }
+    },
+    {
+      "scenario": "wrong_total",
+      "raw": {
+        "payment_id": "b7662225-03d8-42db-ba0b-5e9933633bad",
+        "timestamp": "2026-12-30T05:58:26.447Z",
+        "register_id": "KASA-03",
+        "product_name": "Latte",
+        "category": "Kahve",
+        "quantity": 1,
+        "unit_price": 110.0,
+        "discount_amount": 0.0,
+        "total_amount": 0,
+        "currency": "TRY",
+        "payment_method": "cash",
+        "status": "successful"
+      },
+      "partition": 2,
+      "offset": 88531,
+      "expected": {
+        "payment_id": "b7662225-03d8-42db-ba0b-5e9933633bad",
+        "timestamp": "2026-12-30T05:58:26.447Z",
+        "register_id": "KASA-03",
+        "product_name": "Latte",
+        "category": "Kahve",
+        "quantity": 1,
+        "unit_price": 110.0,
+        "discount_amount": 0.0,
+        "total_amount": 110.0,
+        "currency": "TRY",
+        "payment_method": "cash",
+        "status": "successful",
+        "quality_status": "REPAIRED",
+        "repairs": [
+          "total_amount"
+        ]
+      },
+      "stored": {
+        "payment_id": "b7662225-03d8-42db-ba0b-5e9933633bad",
+        "timestamp": "2026-12-30T05:58:26.447Z",
+        "register_id": "KASA-03",
+        "product_name": "Latte",
+        "category": "Kahve",
+        "quantity": 1,
+        "unit_price": 110.0,
+        "discount_amount": 0.0,
+        "total_amount": 110.0,
+        "currency": "TRY",
+        "payment_method": "cash",
+        "status": "successful",
+        "quality_status": "REPAIRED",
+        "repairs": [
+          "total_amount"
+        ]
+      }
+    },
+    {
+      "scenario": "numeric_strings",
+      "raw": {
+        "payment_id": "7bdddb9c-6882-4e8a-9106-a1ce20f8c08a",
+        "timestamp": "2026-12-30T05:58:26.450Z",
+        "register_id": "KASA-03",
+        "product_name": "Çay",
+        "category": "Çay",
+        "quantity": "2",
+        "unit_price": "35,0",
+        "discount_amount": "0,0",
+        "total_amount": 70.0,
+        "currency": "TRY",
+        "payment_method": "cash",
+        "status": "successful"
+      },
+      "partition": 2,
+      "offset": 88532,
+      "expected": {
+        "payment_id": "7bdddb9c-6882-4e8a-9106-a1ce20f8c08a",
+        "timestamp": "2026-12-30T05:58:26.450Z",
+        "register_id": "KASA-03",
+        "product_name": "Çay",
+        "category": "Çay",
+        "quantity": 2,
+        "unit_price": 35.0,
+        "discount_amount": 0.0,
+        "total_amount": 70.0,
+        "currency": "TRY",
+        "payment_method": "cash",
+        "status": "successful",
+        "quality_status": "REPAIRED",
+        "repairs": [
+          "quantity",
+          "unit_price",
+          "discount_amount"
+        ]
+      },
+      "stored": {
+        "payment_id": "7bdddb9c-6882-4e8a-9106-a1ce20f8c08a",
+        "timestamp": "2026-12-30T05:58:26.450Z",
+        "register_id": "KASA-03",
+        "product_name": "Çay",
+        "category": "Çay",
+        "quantity": 2,
+        "unit_price": 35.0,
+        "discount_amount": 0.0,
+        "total_amount": 70.0,
+        "currency": "TRY",
+        "payment_method": "cash",
+        "status": "successful",
+        "quality_status": "REPAIRED",
+        "repairs": [
+          "quantity",
+          "unit_price",
+          "discount_amount"
+        ]
+      }
+    },
+    {
+      "scenario": "payment_method",
+      "raw": {
+        "payment_id": "3b6db345-7130-4f2f-aab1-03d45f895b76",
+        "timestamp": "2026-12-30T05:58:26.455Z",
+        "register_id": "KASA-01",
+        "product_name": "Limonata",
+        "category": "Soğuk İçecek",
+        "quantity": 1,
+        "unit_price": 89.9,
+        "discount_amount": 0.0,
+        "total_amount": 89.9,
+        "currency": "TRY",
+        "payment_method": " NAKİT ",
+        "status": "successful"
+      },
+      "partition": 2,
+      "offset": 88533,
+      "expected": {
+        "payment_id": "3b6db345-7130-4f2f-aab1-03d45f895b76",
+        "timestamp": "2026-12-30T05:58:26.455Z",
+        "register_id": "KASA-01",
+        "product_name": "Limonata",
+        "category": "Soğuk İçecek",
+        "quantity": 1,
+        "unit_price": 89.9,
+        "discount_amount": 0.0,
+        "total_amount": 89.9,
+        "currency": "TRY",
+        "payment_method": "cash",
+        "status": "successful",
+        "quality_status": "REPAIRED",
+        "repairs": [
+          "payment_method"
+        ]
+      },
+      "stored": {
+        "payment_id": "3b6db345-7130-4f2f-aab1-03d45f895b76",
+        "timestamp": "2026-12-30T05:58:26.455Z",
+        "register_id": "KASA-01",
+        "product_name": "Limonata",
+        "category": "Soğuk İçecek",
+        "quantity": 1,
+        "unit_price": 89.9,
+        "discount_amount": 0.0,
+        "total_amount": 89.9,
+        "currency": "TRY",
+        "payment_method": "cash",
+        "status": "successful",
+        "quality_status": "REPAIRED",
+        "repairs": [
+          "payment_method"
+        ]
+      }
+    },
+    {
+      "scenario": "negative_quantity",
+      "raw": {
+        "payment_id": "aeaf2de2-cea6-4986-8aa5-44184e1da68a",
+        "timestamp": "2026-12-30T05:58:26.458Z",
+        "register_id": "KASA-03",
+        "product_name": "Türk Kahvesi",
+        "category": "Kahve",
+        "quantity": -1,
+        "unit_price": 75.0,
+        "discount_amount": 0.0,
+        "total_amount": 300.0,
+        "currency": "TRY",
+        "payment_method": "cash",
+        "status": "successful"
+      },
+      "partition": 2,
+      "offset": 88534,
+      "rejection_reason": "quantity: geçersiz sayı aralığı",
+      "stored": {
+        "timestamp": "2026-12-30T05:59:22.541132+00:00",
+        "source_topic": "cafe.payments",
+        "partition": 2,
+        "offset": 88534,
+        "reason": "quantity: geçersiz sayı aralığı",
+        "raw_message": "{\"payment_id\": \"aeaf2de2-cea6-4986-8aa5-44184e1da68a\", \"timestamp\": \"2026-12-30T05:58:26.458Z\", \"register_id\": \"KASA-03\", \"product_name\": \"Türk Kahvesi\", \"category\": \"Kahve\", \"quantity\": -1, \"unit_price\": 75.0, \"discount_amount\": 0.0, \"total_amount\": 300.0, \"currency\": \"TRY\", \"payment_method\": \"cash\", \"status\": \"successful\"}"
+      }
+    },
+    {
+      "scenario": "missing_timestamp",
+      "raw": {
+        "payment_id": "e3d86ab0-d5a9-4f5a-b527-036e192b6c76",
+        "register_id": "KASA-01",
+        "product_name": "Latte",
+        "category": "Kahve",
+        "quantity": 1,
+        "unit_price": 110.0,
+        "discount_amount": 0.0,
+        "total_amount": 110.0,
+        "currency": "TRY",
+        "payment_method": "cash",
+        "status": "successful"
+      },
+      "partition": 0,
+      "offset": 87773,
+      "rejection_reason": "timestamp: saat dilimli ISO tarih gerekli",
+      "stored": {
+        "timestamp": "2026-12-30T05:59:21.964731+00:00",
+        "source_topic": "cafe.payments",
+        "partition": 0,
+        "offset": 87773,
+        "reason": "timestamp: saat dilimli ISO tarih gerekli",
+        "raw_message": "{\"payment_id\": \"e3d86ab0-d5a9-4f5a-b527-036e192b6c76\", \"register_id\": \"KASA-01\", \"product_name\": \"Latte\", \"category\": \"Kahve\", \"quantity\": 1, \"unit_price\": 110.0, \"discount_amount\": 0.0, \"total_amount\": 110.0, \"currency\": \"TRY\", \"payment_method\": \"cash\", \"status\": \"successful\"}"
+      }
+    },
+    {
+      "scenario": "failed",
+      "raw": {
+        "payment_id": "f72631d2-de79-4c2c-8e38-8e67214279c8",
+        "timestamp": "2026-12-30T05:58:26.464Z",
+        "register_id": "KASA-02",
+        "product_name": "Brownie",
+        "category": "Tatlı",
+        "quantity": 2,
+        "unit_price": 125.0,
+        "discount_amount": 12.5,
+        "total_amount": 237.5,
+        "currency": "TRY",
+        "payment_method": "card",
+        "status": "failed"
+      },
+      "partition": 2,
+      "offset": 88535,
+      "expected": {
+        "payment_id": "f72631d2-de79-4c2c-8e38-8e67214279c8",
+        "timestamp": "2026-12-30T05:58:26.464Z",
+        "register_id": "KASA-02",
+        "product_name": "Brownie",
+        "category": "Tatlı",
+        "quantity": 2,
+        "unit_price": 125.0,
+        "discount_amount": 12.5,
+        "total_amount": 237.5,
+        "currency": "TRY",
+        "payment_method": "card",
+        "status": "failed",
+        "quality_status": "CLEAN",
+        "repairs": []
+      },
+      "stored": {
+        "payment_id": "f72631d2-de79-4c2c-8e38-8e67214279c8",
+        "timestamp": "2026-12-30T05:58:26.464Z",
+        "register_id": "KASA-02",
+        "product_name": "Brownie",
+        "category": "Tatlı",
+        "quantity": 2,
+        "unit_price": 125.0,
+        "discount_amount": 12.5,
+        "total_amount": 237.5,
+        "currency": "TRY",
+        "payment_method": "card",
+        "status": "failed",
+        "quality_status": "CLEAN",
+        "repairs": []
+      }
+    },
+    {
+      "scenario": "cancelled",
+      "raw": {
+        "payment_id": "44168301-4f5b-4845-a7cf-3fb7ca402112",
+        "timestamp": "2026-12-30T05:58:26.468Z",
+        "register_id": "KASA-01",
+        "product_name": "Latte",
+        "category": "Kahve",
+        "quantity": 3,
+        "unit_price": 110.0,
+        "discount_amount": 0.0,
+        "total_amount": 330.0,
+        "currency": "TRY",
+        "payment_method": "card",
+        "status": "cancelled"
+      },
+      "partition": 1,
+      "offset": 88174,
+      "expected": {
+        "payment_id": "44168301-4f5b-4845-a7cf-3fb7ca402112",
+        "timestamp": "2026-12-30T05:58:26.468Z",
+        "register_id": "KASA-01",
+        "product_name": "Latte",
+        "category": "Kahve",
+        "quantity": 3,
+        "unit_price": 110.0,
+        "discount_amount": 0.0,
+        "total_amount": 330.0,
+        "currency": "TRY",
+        "payment_method": "card",
+        "status": "cancelled",
+        "quality_status": "CLEAN",
+        "repairs": []
+      },
+      "stored": {
+        "payment_id": "44168301-4f5b-4845-a7cf-3fb7ca402112",
+        "timestamp": "2026-12-30T05:58:26.468Z",
+        "register_id": "KASA-01",
+        "product_name": "Latte",
+        "category": "Kahve",
+        "quantity": 3,
+        "unit_price": 110.0,
+        "discount_amount": 0.0,
+        "total_amount": 330.0,
+        "currency": "TRY",
+        "payment_method": "card",
+        "status": "cancelled",
+        "quality_status": "CLEAN",
+        "repairs": []
+      }
+    }
+  ]
+}

@@ -1,2 +1,0 @@
-kafka-python==3.0.13
-elasticsearch==8.19.3

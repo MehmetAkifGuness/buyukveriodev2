@@ -9,7 +9,7 @@ from urllib.request import Request, urlopen
 from .dashboard_objects import DATA_VIEW_ID, DASHBOARD_ID, HISTORY_DASHBOARD_ID, SEARCH_ID, objects
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def request(base, path, body=None):
@@ -45,7 +45,7 @@ def main():
                     {"type": "index-pattern", "id": "cafe-rejected-view"}],
         "includeReferencesDeep": True,
     })
-    (ROOT / "kibana" / "saved-objects.ndjson").write_bytes(exported)
+    (ROOT / "yardimci" / "kibana" / "saved-objects.ndjson").write_bytes(exported)
     print(f"Dashboard: {base}/app/dashboards#/view/{DASHBOARD_ID}")
     print(f"30 günlük analiz: {base}/app/dashboards#/view/{HISTORY_DASHBOARD_ID}")
     print(f"Discover: {base}/app/discover#/view/{SEARCH_ID}")

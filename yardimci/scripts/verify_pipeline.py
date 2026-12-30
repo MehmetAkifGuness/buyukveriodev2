@@ -12,12 +12,12 @@ from uuid import uuid4
 from elasticsearch import Elasticsearch
 from kafka import KafkaProducer
 
-from consumer.payment_validation import normalize_payment, PaymentValidationError
-from producer.fault_injection import FAULTS, inject_fault
-from producer.payment_generator import generate_payment
+from consumer import normalize_payment, PaymentValidationError
+from producer import FAULTS, inject_fault
+from producer import generate_payment
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def main():
@@ -46,7 +46,7 @@ def main():
     try:
         with log_path.open("w", encoding="utf-8") as log:
             process = subprocess.Popen(
-                [sys.executable, "-m", "consumer.payment_consumer", "--group", f"cafe-verify-{uuid4().hex}"],
+                [sys.executable, "consumer.py", "--group", f"cafe-verify-{uuid4().hex}", "--batch-size", "500"],
                 cwd=ROOT, stdout=log, stderr=log,
                 env=os.environ | {"PYTHONIOENCODING": "utf-8"},
             )
@@ -85,7 +85,7 @@ def main():
             assert client.count(index="cafe-payments", query=scope)["count"] == counts_before
             output = {"verified_at": datetime.now(timezone.utc).isoformat(), "passed": True,
                       "scenarios": len(examples), "idempotent_replay": True, "examples": examples}
-            path = ROOT / "docs" / "validation-examples.json"
+            path = ROOT / "yardimci" / "docs" / "validation-examples.json"
             path.parent.mkdir(exist_ok=True)
             path.write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
             print(f"PASS: {len(examples)} gerçek akış senaryosu ve mükerrer kayıt kontrolü.")

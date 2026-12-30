@@ -1,9 +1,9 @@
 import unittest
 from copy import deepcopy
 
-from consumer.payment_validation import normalize_payment, PaymentValidationError
-from producer.fault_injection import FAULTS, inject_fault
-from producer.payment_generator import generate_payment
+from consumer import normalize_payment, PaymentValidationError
+from producer import FAULTS, inject_fault
+from producer import generate_payment
 
 
 class PaymentValidationTests(unittest.TestCase):

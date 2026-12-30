@@ -10,14 +10,14 @@ from contextlib import ExitStack
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--duration", type=float, default=0, help="Saniye; 0: Ctrl+C'ye kadar çalış")
-    parser.add_argument("--interval", type=float, default=0.2)
-    parser.add_argument("--fault-rate", type=float, default=0.25)
+    parser.add_argument("--interval", type=float, default=0.5)
+    parser.add_argument("--fault-rate", type=float, default=0.10)
     args = parser.parse_args(argv)
     if not math.isfinite(args.duration) or args.duration < 0:
         parser.error("--duration negatif veya sonsuz olamaz")
@@ -30,8 +30,8 @@ def main(argv=None):
     with ExitStack() as stack:
         try:
             commands = (
-                ("consumer", ["-m", "consumer.payment_consumer"]),
-                ("producer", ["producer/payment_producer.py", "--interval", str(args.interval),
+                ("consumer", ["consumer.py"]),
+                ("producer", ["producer.py", "--interval", str(args.interval),
                               "--fault-rate", str(args.fault_rate)]),
             )
             for name, command in commands:

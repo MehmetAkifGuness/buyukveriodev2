@@ -1,305 +1,199 @@
 # Kafe Kasa ve Ödeme Analizi
 
-Büyük Veri dersi final ödevi için sürekli kafe ödeme verilerini işleyen uygulama.
+Büyük Veri final ödevi: kafe ödeme simülasyonu → Kafka → Consumer → Elasticsearch → Kibana.
 
-Veri akışı: Python Producer → Kafka → Python Consumer → Elasticsearch → Kibana.
+## Dosya yapısı
 
-## 1. adım: Altyapı
+```text
+buyukveri/
+├── kafe_sunumu.ipynb      # Sunum: veri üretimi, producer, consumer, sorgular, Kibana
+├── producer.py            # Rastgele kafe ödemeleri → Kafka
+├── consumer.py            # Kafka → doğrulama/düzeltme → Elasticsearch
+├── docker-compose.yml     # Kafka, Elasticsearch, Kibana
+├── requirements.txt       # Uygulama ve Jupyter bağımlılıkları
+├── README.md
+├── CALISMA_REHBERI.md
+└── yardimci/              # Mapping, sorgular, kurulum, geçmiş yükleme, test ve raporlar
+```
 
-Bu adım Kafka, Elasticsearch ve Kibana servislerini hazırlar. Devamında producer,
-consumer, hata düzeltme, 12 Query DSL sorgusu ve canlı dashboard kurulur.
+Sunum dosyası doğrudan kök dizindedir. `yardimci/` altındaki araçlar mevcut
+kurulum ve geçmiş veri işlemleri için korunmuştur. `.venv/`, `__pycache__/` ve
+`logs/` çalışırken oluşan yerel dosyalardır.
 
-### Gereksinim
+## Öğrenilecek iki ana dosya
 
-Docker Desktop açık ve Linux containers modunda olmalıdır. Docker için en az
-4 GB bellek ayırın. İlk çalıştırmada imajların indirilmesi zaman alabilir.
+| Dosya | Ne yapıyor? |
+| --- | --- |
+| [producer.py](producer.py) | Ödeme oluşturur, kontrollü hata ekler, JSON mesajını Kafka'ya gönderir. |
+| [consumer.py](consumer.py) | Kafka'dan okur, alanları doğrular/düzeltir, Elasticsearch'e yazar ve ardından offset'i commit eder. |
 
-### Başlatma
+Producer dosyasında sırasıyla `generate_payment()`, `inject_fault()` ve `run()`;
+consumer dosyasında `normalize_payment()`, `prepare_record()`, `consume_record()` ve
+`run()` incelenebilir. Fonksiyonlar aynı davranışla iki dosyada toplanmıştır.
 
-Proje dizininde PowerShell ile:
+Ödeme tek ürün çeşidi ve 1–4 adet içerir. Fiyatlar örnek menüye aittir; gerçek
+ödeme alınmaz, müşteri/kart bilgisi kullanılmaz. Para hesapları kuruş üzerinden
+yapılır, JSON'da TL olarak gönderilir. Başarısız/iptal girişimler ciroya eklenmez.
+
+## Kurulum
+
+Python 3.11+ ve Linux containers modunda çalışan Docker Desktop gerekir.
+Docker için en az 4 GB bellek ayırın. Proje dizininde PowerShell ile:
 
 ```powershell
-docker compose config --quiet
 docker compose up -d --wait --wait-timeout 300
-docker compose ps -a
-```
-
-`docker` komutu bulunamazsa Docker Desktop kurulumundan sonra terminali yeniden
-açın. Alternatif olarak komutların başında `docker` yerine aşağıdaki ifadeyi kullanın:
-
-```powershell
-& 'C:\Program Files\Docker\Docker\resources\bin\docker.exe' compose version
-```
-
-`kafka-init`, Kafka hazır olunca `cafe.payments` topic'ini 3 partition ile oluşturur.
-İşini bitirdiğinde `Exited (0)` görünmesi normaldir; diğer üç servis `healthy`
-olmalıdır. Aynı başlatma komutunu tekrar çalıştırmak topic'i silmez.
-
-### Kontrol
-
-```powershell
-docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --describe --topic cafe.payments
-Invoke-RestMethod http://localhost:9200
-```
-
-Kibana: <http://localhost:5601>
-
-| Servis | Yerel adres |
-| --- | --- |
-| Kafka | `127.0.0.1:9092` |
-| Elasticsearch | `http://localhost:9200` |
-| Kibana | `http://localhost:5601` |
-
-Bu yerel ödev ortamında kimlik doğrulama kapalıdır; servis portları yalnızca
-`127.0.0.1` üzerinden erişime açılır. Veriler Docker volume'larında tutulur.
-
-### Durdurma ve sorun inceleme
-
-```powershell
-docker compose stop
-docker compose logs --tail 50 kafka elasticsearch kibana
-```
-
-## 2. adım: Ödeme üretimi ve Kafka Producer
-
-Python 3.11 veya üzeri gerekir. Proje dizininde:
-
-```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r producer/requirements.txt
-.\.venv\Scripts\python.exe -m pip install -r consumer/requirements.txt
-.\.venv\Scripts\python.exe producer/payment_producer.py
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Producer varsayılan olarak saniyede bir ödeme gönderir; `Ctrl+C` ile durdurulur.
-Ekrana yazılan her JSON kaydı için Kafka'dan gönderim onayı alınmıştır.
-
-Kısa deneme için 10 kayıt gönderip çıkın:
+Sanal ortam zaten varsa yeniden oluşturmak gerekmez. `docker` komutu bulunamazsa
+terminali yeniden açın veya tam yolunu kullanın:
 
 ```powershell
-.\.venv\Scripts\python.exe producer/payment_producer.py --count 10 --interval 0.5
+& 'C:\Program Files\Docker\Docker\resources\bin\docker.exe' compose ps -a
 ```
 
-`--bootstrap-servers` ve `--topic` seçenekleriyle hedef değiştirilebilir.
-Kafka bağlantısı veya gönderimi başarısız olursa program hata mesajıyla çıkar.
+Kafka `127.0.0.1:9092`, Elasticsearch `http://localhost:9200`, Kibana
+`http://localhost:5601` adresindedir. `kafka-init` topic oluşturup `Exited (0)` ile
+çıkar; diğer üç servisin `healthy` olması beklenir.
 
-### Ödeme verisi
+## Çalıştırma: iki terminal
 
-`producer/payment_generator.py` içindeki `generate_payment()` fonksiyonu her
-çağrıldığında yeni bir işlem üretir. Her işlem tek ürün çeşidi ve 1–4 adet içerir;
-çok ürünlü sepet bu aşamanın kapsamında değildir.
-
-| Alan | Açıklama |
-| --- | --- |
-| `payment_id` | Benzersiz işlem kimliği; Kafka mesaj anahtarı |
-| `timestamp` | İşlem zamanı, UTC |
-| `register_id` | Üç örnek kasadan biri |
-| `product_name`, `category` | Örnek menüden ürün ve kategorisi |
-| `quantity`, `unit_price` | Adet ve TL cinsinden birim fiyat |
-| `discount_amount`, `total_amount` | TL cinsinden indirim ve indirim sonrası tutar |
-| `currency` | `TRY` |
-| `payment_method` | `cash` veya `card` |
-| `status` | `successful`, `failed` veya `cancelled` |
-
-Para hesapları kuruş üzerinden yapılır; JSON'a TL olarak yazılır.
-Başarısız ve iptal işlemlerinin tutarı işlem değeridir; ciro hesaplarında yalnızca
-`successful` kayıtlar kullanılmalıdır. Producer varsayılan olarak geçerli kayıt
-üretir; `--fault-rate 0.25` ile kayıtların yaklaşık %25'ine bir hata eklenir.
-
-Kafka'daki kayıtları görmek için ayrı bir terminalde:
+Birinci terminalde consumer:
 
 ```powershell
-docker compose exec kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server kafka:29092 --topic cafe.payments --from-beginning --max-messages 10
+.\.venv\Scripts\python.exe consumer.py
 ```
 
-Üretici ve consumer birim testleri:
+İkinci terminalde producer:
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe producer.py
 ```
 
-## 3. adım: Consumer ve uçtan uca kontrol
+Consumer gerektiğinde mapping'leri kullanarak iki indeksi oluşturur. Producer
+0,5 saniyelik aralıkla yaklaşık saniyede 2 kayıt ve %10 kontrollü hata hedefler;
+gönderim onay gecikmesi gerçek hızı etkiler.
+Her iki terminalde `Ctrl+C` ile durdurabilirsiniz. Producer'ı seçenek vermeden
+başlatmak bu varsayılanları kullanır. `--fault-rate 0` hatalı veri üretimini kapatır.
 
-İlk kurulumda aşağıdaki komut 9 kontrollü senaryo gönderir, ayrı bir consumer
-grubuyla işler, Elasticsearch sonuçlarını doğrular ve süreçten çıkar:
+Kısa gönderim örneği:
 
 ```powershell
-.\.venv\Scripts\python.exe -m scripts.verify_pipeline
+.\.venv\Scripts\python.exe producer.py --count 10 --interval 0.5
 ```
 
-Bu adım `cafe-payments` ve `cafe-payments-rejected` indekslerini mapping'leriyle
-oluşturur. Sonuç ve ham/düzeltilmiş örnekler `docs/validation-examples.json`
-dosyasına yazılır. Doğrulama verileri inceleme için indekslerde bırakılır.
-
-Consumer'ı ayrı bir terminalde sürekli çalıştırmak için:
+İki süreci tek komutla yöneten isteğe bağlı yardımcı:
 
 ```powershell
-.\.venv\Scripts\python.exe -m consumer.payment_consumer
+.\.venv\Scripts\python.exe -m yardimci.scripts.run_demo
 ```
 
-Consumer eksik/yanlış toplamı hesaplar, sayı biçimlerini ve ödeme yöntemi adlarını
-düzeltir. Sonuçlara `quality_status` (`CLEAN` / `REPAIRED`) ve `repairs` ekler.
-Negatif adet, geçersiz fiyat veya eksik işlem zamanı gibi güvenle düzeltilemeyen
-kayıtlar ham içerik ve hata nedeni ile `cafe-payments-rejected` indeksine alınır.
-Eksik ödeme yöntemi, fiyat, indirim veya işlem zamanı tahmin edilmez.
+Bu yardımcıyı iki terminaldeki süreçler zaten çalışırken ayrıca başlatmayın.
+`--duration 60` ile bir dakikada durur; süre verilmezse `Ctrl+C`'ye kadar çalışır.
+Yardımcı çıktıları `logs/producer.jsonl`, `logs/consumer.jsonl` ve ayrı hata
+günlüklerindedir; yeni demo bu günlükleri yeniler.
 
-Elasticsearch yazımı başarılı olmadan Kafka offset'i ilerletilmez. Yazım hatası
-programı durdurur; aynı komutla yeniden başlatıldığında son commit'ten devam eder.
-Geçerli kaydın belge kimliği `payment_id`, reddedilen kaydınki topic/partition/offset
-olduğu için yeniden işleme mükerrer belge üretmez. Bu, Kafka ile Elasticsearch
-arasında atomik işlem değil, en az bir kez işleme ve idempotent yazımdır.
+## Consumer'ın önemli kuralları
 
-## 4. adım: 12 Elasticsearch Query DSL sorgusu
+- Eksik/yanlış toplam, geçerli adet × fiyat − indirim ile tekrar hesaplanır.
+- Sayısal metinler ve nakit/kart yazımları standartlaştırılır.
+- Eksik tarih, negatif adet veya bilinmeyen yöntem tahmin edilmez; ham mesaj ve
+  neden ile `cafe-payments-rejected` indeksine alınır.
+- Geçerli kayıtlar `cafe-payments` indeksine CLEAN veya REPAIRED olarak yazılır.
+- Canlı consumer her kaydı `client.index()` ile tek tek yazar, ardından offset'i
+  commit eder. `--batch-size 1` varsayılandır. Geçmiş yükleme açıkça 500'lük bulk
+  modu seçer; bu modda batch'in tamamı başarılı olmadan commit yapılmaz.
+- Sabit belge kimlikleri yeniden işlemede mükerrer belgeyi önler. Bu, Kafka ile
+  Elasticsearch arasında atomik exactly-once işlem değildir.
+
+## Jupyter ile anlatım
 
 ```powershell
-.\.venv\Scripts\python.exe -m scripts.run_queries
+.\.venv\Scripts\python.exe -m jupyterlab kafe_sunumu.ipynb
 ```
 
-- Kaynak sorgular: `es/queries.json`.
-- Çalıştırılmış yanıtlar: `docs/query-results.json`.
-- Kibana Dev Tools Console'a yapıştırılabilir sürüm: `es/queries.http`.
+[Notebook](kafe_sunumu.ipynb) içindeki Python 3 kernel'ini seçin.
+Eski dosya yapısıyla açık bir notebook varsa önce **Kernel → Restart Kernel**
+seçin; sonra hücreleri yeniden çalıştırın. Böylece eski modül import'ları bellekte kalmaz.
+`Shift+Enter` ile sırayla veya Run → Run All Cells ile çalıştırın. Notebook aynı
+iki kök dosyadan fonksiyon çağırır; ayrı bir iş kuralı uygulaması içermez.
+Notebook sade bir sırayı izler: veri üretimi → producer → consumer → mapping →
+12 sorgu → Kibana. Producer ve consumer kodları çalışan iki kök dosyadan okunarak
+gösterilir. Kod değişikliği ilgili `.py` dosyasında yapılır; akış yeniden başlatılır.
 
-Sorgular `term`, `range`, Türkçe analizörlü `match`, `bool`, `avg`, `sum`,
-`terms`, alt aggregation, `date_histogram`, `stats` ve sıralama örneklerini kapsar.
-Ciro, satış adedi ve ortalama ödeme sorguları yalnızca başarılı ödemeleri kullanır.
+Sunum öncesi ayrı terminalde `python -m yardimci.scripts.run_demo` başlatıp bu terminali
+sunum bitene kadar açık bırakın. Notebook mevcut akışı 5 saniye izler; ikinci
+sürekli süreç başlatmaz ve açık akışı durdurmaz. Ayrıca toplamı eksiltilmiş bir
+örneği Kafka'ya gönderip aynı kimliğin düzeltilmiş Elasticsearch belgesini okur.
+Kibana bölümünde verilen bağlantılarla Discover ve canlı grafikleri tarayıcıda
+gösterin; yapılandırma kontrol tablosu bu gösterimin yerine geçmez.
+Geçmiş veri yükleme özeti sonda bulunur. Sunum kısa teknik açıklamalar, kod ve
+sonuçlardan oluşur. Ayrıntılı çalışma soruları CALISMA_REHBERI.md dosyasında,
+test komutu bu README'nin testler bölümündedir.
 
-## 5. adım: Kibana ve canlı demo
-
-İndeksler oluştuktan sonra:
+## Elasticsearch sorguları ve Kibana
 
 ```powershell
-.\.venv\Scripts\python.exe -m kibana.setup_kibana
-.\.venv\Scripts\python.exe -m scripts.run_demo
+.\.venv\Scripts\python.exe -m yardimci.scripts.run_queries
+.\.venv\Scripts\python.exe -m yardimci.kibana.setup_kibana
 ```
 
-İlk komut iki Data View, kayıtlı Discover görünümü ve 8 panelli dashboard kurar.
-Kurulum tekrar çalıştırıldığında bu projeye ait aynı kimlikli Kibana nesnelerini
-günceller. Kibana üzerinden üretilen dışa aktarım `kibana/saved-objects.ndjson`
-dosyasında tutulur.
+İlk komut indekslerde veri olduktan sonra 12 Query DSL sorgusunu çalıştırır:
+`term`, `range`, `match`, `bool`, `avg`, `sum`, `terms`, `date_histogram`, `stats`.
+Kaynak [yardimci/es/queries.json](yardimci/es/queries.json), gerçek sonuçlar
+[yardimci/docs/query-results.json](yardimci/docs/query-results.json), Console sürümü
+[yardimci/es/queries.http](yardimci/es/queries.http) dosyasındadır.
 
-İkinci komut producer ile consumer'ı birlikte başlatır; yaklaşık %25 hatalı veri
-üretir. `Ctrl+C` her iki süreci durdurur. Ayrı terminallerde producer/consumer
-zaten çalışıyorsa eşzamanlı ikinci bir demo başlatmayın.
+İkinci komut iki Data View, Discover görünümü ve iki dashboard kurar. Bu projeye
+ait aynı kimlikli nesneleri günceller; elle yapılan aynı panel değişikliklerini
+tanımlara geri döndürür. Dışa aktarım `yardimci/kibana/saved-objects.ndjson` içindedir.
 
-- [Canlı dashboard](http://localhost:5601/app/dashboards#/view/cafe-live-dashboard)
-- [Kayıtlı Discover görünümü](http://localhost:5601/app/discover#/view/cafe-payments-discover)
-- Data View: `Kafe Ödemeleri`, indeks: `cafe-payments`, zaman alanı: `timestamp`.
-- Reddedilenler için Data View: `Kafe Reddedilen Kayıtlar`.
+- [Canlı dashboard](http://localhost:5601/app/dashboards#/view/cafe-live-dashboard): son 15 dakika, 5 saniyelik yenileme.
+- [Geçmiş dashboard](http://localhost:5601/app/dashboards#/view/cafe-history-dashboard): son tamamlanmış 30 gün, saatlik ciro.
+- [Discover](http://localhost:5601/app/discover#/view/cafe-payments-discover).
 
-Dashboard son 15 dakikayı gösterir ve 5 saniyede bir yenilenir. Akış uzun süre
-kapalı kaldıysa zaman aralığını genişletin veya demoyu başlatın.
-Discover'da da zaman seçicisinden 5 saniyelik otomatik yenilemeyi açabilirsiniz.
-Kullanım ve KQL örnekleri: [kibana/README.md](kibana/README.md).
+Data View'lar `Kafe Ödemeleri` ve `Kafe Reddedilen Kayıtlar`; zaman alanı
+`timestamp`'tir. Geçerli kayıtta işlem zamanı, reddedilende reddetme zamanıdır.
+Detaylar ve KQL örnekleri: [yardimci/kibana/README.md](yardimci/kibana/README.md).
 
-Sınırlı süreli demo:
+## 100.000 geçmiş veri korunuyor
+
+Veriler Docker volume'larında saklanır. Kodun iki dosyada toplanması kayıtları
+silmez. Tamamlanan yükleme raporu [yardimci/docs/historical-load.json](yardimci/docs/historical-load.json):
+88.041 CLEAN, 7.955 REPAIRED, 4.004 REJECTED; toplam 100.000 olay. Diğer deneme
+ve canlı kayıtlar bu sayıya eklenir. Bu veri gerçek tarihsel satış değil,
+son tamamlanmış 30 güne dağıtılmış simülasyondur.
+
+Geçmiş yükleme **bir defalık yardımcı işlemdir**, normal sunum için tekrar gerekmez.
+Yeni bir bilgisayarda veri henüz yoksa:
 
 ```powershell
-.\.venv\Scripts\python.exe -m scripts.run_demo --duration 60 --interval 0.5 --fault-rate 0.3
-Get-Content logs/consumer.jsonl -Tail 10
+.\.venv\Scripts\python.exe -m yardimci.scripts.load_history --output logs/yeni-gecmis-yukleme.json
 ```
 
-Süreç çıktıları `logs/producer.jsonl`, `logs/consumer.jsonl`; hatalar
-`logs/producer-errors.log`, `logs/consumer-errors.log` dosyalarına yazılır.
-Demo yeniden başladığında bu günlükler yenilenir; Kafka/Elasticsearch verileri kalır.
+Var olan rapor yolu yeniden veri eklemeyi engeller. Farklı rapor yolu yeni topic,
+grup ve kimliklerle ek veri üretir; önceki yüklemenin aynısını tekrar etmez.
+Geçmiş yardımcı `yardimci/scripts/historical_payments.py` iki ana dosyanın dışındaki tek
+seferlik tarih dağılımını yönetir. Veriler GitHub'da değil Docker volume'larındadır.
 
-## 100.000 geçmiş ödeme ve canlı akış
-
-Geçmiş veri yüklemesi yeni kurulumda şu komutla yapılır:
+## Testler ve çalışma rehberi
 
 ```powershell
-.\.venv\Scripts\python.exe -m scripts.load_history
+.\.venv\Scripts\python.exe -m unittest discover -s yardimci/tests -v
 ```
 
-Bu komut son tamamlanmış 30 güne 100.000 simülasyon olayı dağıtır. Türkiye saatine
-göre 07.00–22.59 arasında veri üretilir; yoğun saatler ve hafta sonları daha ağırlıklıdır.
-Sabah kahve, öğleden sonra tatlı seçimi artar. %12 kontrollü hata eklenir.
-Veriler gerçek geçmiş satışlar değildir; tarihler simülasyon için geriye alınır.
+Gerçek Kafka/Elasticsearch üzerinde kontrollü doğrulama gerekiyorsa
+`python -m yardimci.scripts.verify_pipeline` kullanılabilir; 9 yeni örnek üretir ve
+`yardimci/docs/validation-examples.json` dosyasını günceller.
 
-Her yükleme ayrı `cafe.history.<run_id>` topic'i ve consumer grubu kullanır.
-Kafka gönderimleri topludur; consumer en fazla 500 kaydı bulk ile yazar. Bir batch'in
-tamamı başarıyla yazılmadan hiçbir partition offset'i commit edilmez. Kısmi hatada
-batch tekrar işlenebilir; aynı belge kimlikleri mükerrer belge oluşturmaz.
-Sonuçlar mevcut `cafe-payments` ve `cafe-payments-rejected` indekslerine eklenir.
+- [136 soruluk çalışma rehberi](CALISMA_REHBERI.md): yeni dosya ve satır konumlarıyla.
+- [Final raporu](yardimci/docs/final-report.md).
+- [Dashboard ekran görüntüleri](yardimci/docs/screenshots/).
 
-Gerçek yükleme raporu: [docs/historical-load.json](docs/historical-load.json).
-Rapor; Kafka onaylı, commit edilmiş ve tek tek Elasticsearch kimlikleri üzerinden
-doğrulanmış kayıt sayılarını içerir. 100.000 olayın bir bölümü reddedilir;
-100.000 geçerli satış anlamına gelmez. 500 kayıtlık pilot da inceleme için saklanmıştır.
-Veriler Docker volume'larındadır; GitHub yalnızca kodu ve raporu taşır.
+`yardimci/scripts/`, `yardimci/tests/` ve `yardimci/kibana/` altındakiler yardımcı araçlardır. Ana akışı
+anlatmak için önce **producer.py → Kafka → consumer.py** sırasını öğrenin.
 
-Aynı rapor dosyası varsa komut tekrar veri eklemeyi reddeder. Bilinçli olarak yeni
-bir yükleme yapmak için farklı bir `--output` dosyası belirtin; bu yeni veriler ekler.
-Yükleme başarısızsa topic ve grup raporda bulunur; mevcut Kafka mesajları aynı
-topic/grup ile consumer yeniden başlatılarak işlenebilir.
-
-- [30 günlük geçmiş analiz](http://localhost:5601/app/dashboards#/view/cafe-history-dashboard):
-  son tamamlanmış 30 gün, saatlik ciro; otomatik yenileme kapalı.
-- [Canlı görünüm](http://localhost:5601/app/dashboards#/view/cafe-live-dashboard):
-  son 15 dakika, dakikalık ciro; 5 saniyelik yenileme.
-
-İki dashboard'u kurmak/güncellemek için `python -m kibana.setup_kibana` kullanılır.
-Canlı demo varsayılan olarak yaklaşık saniyede 5 ödeme üretir:
-
-```powershell
-.\.venv\Scripts\python.exe -m scripts.run_demo
-```
-
-`--interval 0.1` ile yaklaşık 10/s hedeflenebilir; gerçek hız Kafka onay gecikmesine
-bağlıdır. Bağımsız producer'ın önceki varsayılanı saniyede 1 olarak korunur.
-Q09 sorgusu son 15 dakikayla sınırlandırılmıştır; uzun dönem için 30 günlük
-dashboard saatlik bucket kullanır.
-
-## Jupyter ile sunum
-
-Sunum dosyası: [notebooks/kafe_sunumu.ipynb](notebooks/kafe_sunumu.ipynb).
-Python ve servisler yukarıdaki adımlarla hazır olduktan sonra proje dizininde:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r notebooks/requirements.txt
-.\.venv\Scripts\python.exe -m jupyterlab notebooks/kafe_sunumu.ipynb
-```
-
-JupyterLab'i bu komutla açarak projenin sanal ortamını kullanın. Notebook'ta
-Python 3 (ipykernel) kernel'ini seçin. Hücreleri `Shift+Enter` ile sırayla veya
-Run → Run All Cells ile çalıştırın. Kaydedilmiş çıktılar doğrulama anına aittir;
-yeniden çalıştırıldığında gerçek servislerden güncel sonuçlar alınır.
-
-Sunum; mimariyi, ödeme tablosunu, 6 hata senaryosunu, 20 saniyelik gerçek veri
-akışını, 12 sorgunun DSL ve yanıtlarını, Kibana bağlantılarını ve birim testlerini
-içerir. Demo süresi `DEMO_SECONDS` ile değişir. Süre dolunca veya Interrupt
-gönderilince bu demonun producer ve consumer süreçleri kapatılır. Veri indekslerde
-kalır. Aynı anda başka bir demo çalıştırmayın.
-
-Notebook çekirdek veri işleme kodunu mevcut modüllerden çağırır. Jupyter
-bağımlılıkları yalnızca sunum içindir; terminalden çalışan veri hattı bunlara ihtiyaç duymaz.
-İlk Kibana kurulumu için notebook'taki `SETUP_KIBANA` seçeneği kullanılabilir;
-bu seçenek projeye ait aynı kimlikli panel tanımlarını günceller.
-
-## Teslim belgeleri
-
-- [Final raporu](docs/final-report.md)
-- [Uçtan uca doğrulama örnekleri](docs/validation-examples.json)
-- [12 sorgunun sonuçları](docs/query-results.json)
-- [Dashboard ekran görüntüsü](docs/screenshots/dashboard.png)
-- [Canlı yenileme sonrası görüntü](docs/screenshots/dashboard-live.png)
-- [Discover ekran görüntüsü](docs/screenshots/discover.png)
-- [Tarayıcı ve canlı yenileme kontrolü](docs/browser-verification.json)
-
-Bu uygulama yerel ders demosudur. Bir ödeme servisine bağlanmaz ve gerçek kart
-bilgisi içermez. Her olay tek ürün çeşidi içeren bir ödeme girişimidir.
-
-## Klasörler
-
-- `producer/`: Ödeme üreten fonksiyon ve Kafka producer.
-- `consumer/`: Veriyi kontrol etme, düzeltme, reddetme ve indeksleme.
-- `es/`: İndeks mapping'leri ve 12 Query DSL sorgusu.
-- `kibana/`: Data View ve dashboard kurulum kodu ve dışa aktarım.
-- `scripts/`: Sorgu çalıştırma, uçtan uca doğrulama ve demo.
-- `tests/`: Veri üretimi, doğrulama ve offset güvenliği testleri.
-- `docs/`: Rapor, sonuçlar ve ekran görüntüleri.
-
-## Kurulum kaynakları
-
-- [Apache Kafka Docker örneği](https://github.com/apache/kafka/tree/3.9.2/docker/examples)
-- [Elasticsearch Docker kurulumu](https://www.elastic.co/guide/en/elasticsearch/reference/8.19/docker.html)
-- [Kibana Docker kurulumu](https://www.elastic.co/guide/en/kibana/8.19/docker.html)
+Bu yerel ders kurulumunda kimlik doğrulama kapalıdır; portlar yalnız localhost'a
+bağlıdır. Kafka tek broker/RF=1, uygulama indeksleri tek shard/replica=0 kullanır.
+Volume saklama, çok makineli yedeklilik veya yedekleme garantisi değildir.

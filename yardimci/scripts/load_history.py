@@ -16,13 +16,13 @@ from uuid import uuid4
 from elasticsearch import Elasticsearch
 from kafka import KafkaAdminClient, KafkaProducer
 
-from consumer.payment_consumer import ensure_indices
-from consumer.payment_validation import normalize_payment, PaymentValidationError
-from producer.fault_injection import inject_fault, FAULTS
-from producer.historical_payments import generate_history, TURKEY
+from consumer import ensure_indices
+from consumer import normalize_payment, PaymentValidationError
+from producer import inject_fault, FAULTS
+from yardimci.scripts.historical_payments import generate_history, TURKEY
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def publish(args, topic, stop, process):
@@ -92,7 +92,7 @@ def main():
     parser.add_argument("--batch-size", type=int, default=500)
     parser.add_argument("--fault-rate", type=float, default=0.12)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--output", type=Path, default=ROOT / "docs" / "historical-load.json")
+    parser.add_argument("--output", type=Path, default=ROOT / "yardimci" / "docs" / "historical-load.json")
     args = parser.parse_args()
     if args.count < 1 or not 1 <= args.days <= 3650 or not 1 <= args.batch_size <= 5000:
         parser.error("Pozitif count, 1–3650 gün ve 1–5000 batch-size gerekli")
@@ -124,7 +124,7 @@ def main():
             admin.close()
         with (ROOT / "logs" / f"history-{run_id}.jsonl").open("w", encoding="utf-8") as log, \
              (ROOT / "logs" / f"history-{run_id}-errors.log").open("w", encoding="utf-8") as errors:
-            process = subprocess.Popen([sys.executable, "-m", "consumer.payment_consumer",
+            process = subprocess.Popen([sys.executable, "consumer.py",
                 "--topic", topic, "--group", group, "--max-messages", str(args.count),
                 "--batch-size", str(args.batch_size)], cwd=ROOT, stdout=log, stderr=errors,
                 env=os.environ | {"PYTHONIOENCODING": "utf-8"})
